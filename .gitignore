@@ -1,0 +1,18 @@
+# jsdom 只用于 tools/ 下的 DOM 测试（gradle checkAndroidUi / checkThinkFold），
+# 不是运行时依赖，也不需要进包。
+node_modules/
+package-lock.json
+
+# Gradle / Android 产物
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+
+# 备份与编辑器临时文件
+*.bak
+*.bak-*
+backup/
+.idea/
+*.iml
