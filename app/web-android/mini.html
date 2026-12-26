@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aaim</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body { font: 13px/1.45 -apple-system, "Noto Sans SC", system-ui, sans-serif; }
+
+  #card {
+    border-radius: 14px; background: rgba(24, 28, 36, .96); color: #e8eaf0;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+    overflow: hidden; border: 1px solid rgba(255, 255, 255, .08);
+  }
+  .bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 10px; background: rgba(255, 255, 255, .05);
+    touch-action: none;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #6b7484; flex: none; }
+  .dot.on { background: #4c8dff; box-shadow: 0 0 0 3px rgba(76, 141, 255, .22); }
+  .dot.err { background: #ff6b6b; }
+  .title { font-weight: 600; font-size: 12.5px; letter-spacing: .2px; flex: 1; }
+  .bar button {
+    border: none; background: transparent; color: #b9c2d0;
+    font-size: 15px; line-height: 1; padding: 4px 6px; border-radius: 7px; cursor: pointer;
+  }
+  .bar button:active { background: rgba(255, 255, 255, .14); }
+  .status { padding: 8px 10px 2px; color: #9aa4b5; font-size: 12px; }
+  .steps { padding: 2px 10px 4px; }
+  .step {
+    color: #7f8a9b; font-size: 11.5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 0;
+  }
+  .step:last-child { color: #c8d1de; }
+  .log {
+    max-height: 148px; overflow-y: auto;
+    padding: 4px 10px 6px; border-top: 1px solid rgba(255, 255, 255, .07);
+    font-size: 12px; line-height: 1.45;
+  }
+  .log .m { margin: 4px 0; }
+  .log .who { color: #6f7a8a; font-size: 11px; margin-right: 4px; }
+  .log .u .who { color: #7fb0ff; }
+  .log .a .who { color: #9ad0a0; }
+  .log .t { color: #dfe5ee; word-break: break-word; }
+  .log .empty { color: #5f6875; font-size: 11.5px; padding: 6px 0; }
+  .row { display: flex; gap: 6px; padding: 8px 10px 10px; }
+  #q {
+    flex: 1; min-width: 0; border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .07); color: #e8eaf0; border-radius: 9px;
+    padding: 8px 10px; font-size: 13px; outline: none;
+  }
+  #q::placeholder { color: #6f7a8a; }
+  .row button { border: none; border-radius: 9px; padding: 0 12px; font-size: 13px; font-weight: 600; }
+  #stop { background: rgba(255, 107, 107, .18); color: #ff8f8f; display: none; }
+  #stop.show { display: block; }
+  #send { background: #3a7bf0; color: #fff; }
+  #send:disabled { opacity: .45; }
+</style>
+</head>
+<body>
+<div id="card">
+  <div class="bar" id="bar">
+    <span class="dot" id="dot"></span>
+    <span class="title">Aaim</span>
+    <button id="collapse" title="收成悬浮球">－</button>
+    <button id="expand" title="放大到完整界面">⤢</button>
+    <button id="close" title="关闭">×</button>
+  </div>
+  <div class="status" id="status">连接中…</div>
+  <div class="steps" id="steps"></div>
+  <div class="log" id="log"><div class="empty">还没有消息</div></div>
+  <div class="row">
+    <input id="q" placeholder="说点什么…" autocomplete="off" enterkeyhint="send">
+    <button id="stop" title="停止">停止</button>
+    <button id="send">发送</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var busy = false;
+  var lastSeq = 0;
+  var hasMessages = false;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function renderState(d) {
+    busy = !!d.running;
+    $("#dot").className = "dot" + (busy ? " on" : (d.failed ? " err" : ""));
+    $("#status").textContent = busy
+      ? "正在操作：" + (d.step || "思考中…")
+      : (d.failed ? "上一轮失败" : "空闲");
+    $("#send").disabled = busy;
+    $("#stop").className = busy ? "show" : "";
+    if (busy && document.activeElement === $("#q")) $("#q").blur();
+    var list = (d.recent || []).slice(-3);
+    $("#steps").innerHTML = list.map(function (s) {
+      return '<div class="step">' + esc(s) + "</div>";
+    }).join("");
+  }
+
+  function appendEntries(entries) {
+    if (!entries || !entries.length) return;
+    var log = $("#log");
+    var stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+    entries.forEach(function (e) {
+      if (!e.seq || e.seq <= lastSeq) return;
+      lastSeq = e.seq;
+      if (!hasMessages) { log.innerHTML = ""; hasMessages = true; }
+      var div = document.createElement("div");
+      div.className = "m " + (e.role === "user" ? "u" : "a");
+      var body = e.content || "";
+      if (body.length > 220) body = body.slice(0, 220) + "…";
+      div.innerHTML = '<span class="who">' + (e.role === "user" ? "你" : "AI") + "</span>" +
+        '<span class="t">' + esc(body) + "</span>";
+      log.appendChild(div);
+    });
+    while (log.children.length > 24) log.removeChild(log.firstChild);
+    if (stick) log.scrollTop = log.scrollHeight;
+  }
+
+  function poll() {
+    fetch("/api/turn/state", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(renderState)
+      .catch(function () { $("#status").textContent = "连不上本地服务"; });
+
+    fetch("/api/live/transcript?since=" + lastSeq, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { appendEntries(d.entries); })
+      .catch(function () {});
+  }
+
+  function send() {
+    var t = ($("#q").value || "").trim();
+    if (!t || busy) return;
+    $("#q").value = "";
+    $("#status").textContent = "已发送…";
+    fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ origin: "mini", messages: [{ role: "user", content: t }] }),
+    }).then(function (r) { return r.text(); })
+      .then(poll)
+      .catch(function () { $("#status").textContent = "发送失败"; });
+  }
+
+  function stop() {
+    fetch("/api/stop", { method: "POST" }).then(poll).catch(function () {});
+  }
+
+  // 只有点进输入框才让悬浮窗拿焦点；失焦立刻还回去。
+  $("#q").addEventListener("focus", function () {
+    if (window.AndroidOverlay && AndroidOverlay.setFocusable) AndroidOverlay.setFocusable(true);
+  });
+  $("#q").addEventListener("blur", function () {
+    if (window.AndroidOverlay && AndroidOverlay.setFocusable) AndroidOverlay.setFocusable(false);
+  });
+
+  $("#send").addEventListener("click", send);
+  $("#stop").addEventListener("click", stop);
+  $("#q").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); send(); }
+  });
+  $("#collapse").addEventListener("click", function () {
+    if (window.AndroidOverlay) AndroidOverlay.collapse();
+  });
+  $("#expand").addEventListener("click", function () {
+    if (window.AndroidOverlay) AndroidOverlay.expand();
+  });
+  $("#close").addEventListener("click", function () {
+    if (window.AndroidOverlay) AndroidOverlay.close();
+  });
+
+  // 拖动标题栏移动窗口
+  (function () {
+    var bar = $("#bar"), down = false, lx = 0, ly = 0;
+    bar.addEventListener("touchstart", function (e) {
+      if (e.target.closest("button")) return;
+      var t = e.touches[0];
+      lx = t.screenX; ly = t.screenY; down = true;
+    }, { passive: true });
+    bar.addEventListener("touchmove", function (e) {
+      if (!down) return;
+      var t = e.touches[0];
+      var dx = t.screenX - lx, dy = t.screenY - ly;
+      lx = t.screenX; ly = t.screenY;
+      if (dx || dy) {
+        e.preventDefault();
+        if (window.AndroidOverlay) AndroidOverlay.moveBy(dx | 0, dy | 0);
+      }
+    }, { passive: false });
+    bar.addEventListener("touchend", function () { down = false; });
+    bar.addEventListener("touchcancel", function () { down = false; });
+  })();
+
+  poll();
+  setInterval(poll, 1200);
+})();
+</script>
+</body>
+</html>

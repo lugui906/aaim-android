@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "jsdom": "^30.1.3"
+  },
+  "name": "chinai3-android-tests",
+  "private": true,
+  "description": "jsdom 只给 tools/ 下的 DOM 测试用，不是运行时依赖",
+  "scripts": {
+    "test": "node tools/test-android-ui.js app/web-android/android-ui.js && node tools/test-think-fold.js app/web-android/android-ui.js && node tools/test-mobile-ui.js app/web-android/android-ui.js && node tools/test-expand-toggle.js app app/web-src/index.html"
+  }
+}

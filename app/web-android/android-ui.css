@@ -1,0 +1,1144 @@
+/*
+ * android-ui.css — styling for the Android presentation layer.
+ * Loaded after the desktop stylesheet so it can only add, never fight.
+ */
+
+/* ------------------------------------------------------------- status line */
+
+.android-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 2px 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-2);
+  background: rgba(30, 136, 229, .07);
+  border: 1px solid rgba(30, 136, 229, .16);
+  border-radius: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.android-status.hidden { display: none; }
+
+.android-status .dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue, #1e88e5);
+  animation: androidPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes androidPulse {
+  0%, 100% { opacity: .35; transform: scale(.85); }
+  50%      { opacity: 1;   transform: scale(1.1); }
+}
+
+.android-status .s-path {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.android-status .s-time {
+  flex: 0 0 auto;
+  opacity: .7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ folded rows */
+
+.fold {
+  margin: 6px 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+  border-radius: 6px;
+  opacity: .9;
+}
+
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:hover { color: var(--blue-dark, #1565c0); }
+
+.fold-ic {
+  display: inline-flex;
+  width: 12px;
+  justify-content: center;
+  opacity: .55;
+  transform: rotate(90deg);
+  transition: transform .16s ease;
+}
+
+/* The wrapper itself is closed by default; open only when the user opens it. */
+.fold[open] > summary .fold-ic { transform: rotate(0deg); }
+
+.fold-label {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fold-meta {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+  opacity: .6;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indent the audit log so it reads as detail under the folded row. */
+.fold-body {
+  margin: 4px 0 2px 10px;
+  padding-left: 8px;
+  border-left: 2px solid rgba(30, 136, 229, .18);
+}
+
+/* Inside a folded row, the individual steps need less vertical noise. */
+.fold-body .step { margin: 3px 0; }
+.fold-body .step > summary { font-size: 12px; }
+
+/* ------------------------------------------------------- attach submenu */
+
+.android-attach-menu {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  min-width: 132px;
+  padding: 4px;
+  background: var(--panel-solid, #fff);
+  border: 1px solid var(--border, rgba(0,0,0,.12));
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 55, 90, .22);
+  backdrop-filter: var(--glass, none);
+}
+
+.android-attach-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: var(--text, #2b3a4a);
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.android-attach-menu button:hover { background: var(--blue-soft, rgba(30,136,229,.12)); }
+.android-attach-menu button .icon { width: 15px; height: 15px; }
+
+
+
+/* ------------------------------------------------ whole-turn action log */
+
+/* 完成后折叠过程: everything from the first step to the last tool call of a
+   finished turn, so a long autonomous run does not bury the answer. */
+.turn-log {
+  margin: 6px 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.turn-log > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  padding: 3px 0;
+  border-radius: 6px;
+  opacity: .8;
+}
+
+.turn-log > summary::-webkit-details-marker { display: none; }
+.turn-log > summary:hover { color: var(--blue-dark, #1565c0); }
+.turn-log[open] > summary .fold-ic { transform: rotate(0deg); }
+
+.turn-log-body {
+  margin: 4px 0 2px 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border, rgba(43,58,74,.12));
+}
+
+/* Inside a collapsed turn the folded rows are already compact. */
+.turn-log-body .fold { margin: 3px 0; }
+
+/* ------------------------------------------------- alignment & tidiness */
+
+/*
+ * The desktop draws a timeline dot per step with `.step::after { left: -17px }`,
+ * positioned relative to the step itself. Wrapping steps in a group changes
+ * their parent, so every dot drifted off the timeline and the rows no longer
+ * lined up with each other. The group row carries the marker instead, and the
+ * inner dots are removed rather than made to fit a different indent.
+ */
+.fold-body .step::after,
+.turn-log-body .step::after { display: none; }
+
+/* The guide line of a group replaces the per-step decoration, so the inner
+   steps need no extra indent of their own. */
+.fold-body .step,
+.turn-log-body .step { margin-left: 0; }
+
+.fold-body .step-body,
+.turn-log-body .step-body { margin-left: 10px; }
+
+/* Tighter rows: a nested fold inside a fold was the main reason the
+   transcript felt cluttered, so spacing is deliberately tight. */
+.fold { margin: 4px 0; }
+.fold-body { margin: 2px 0 2px 8px; padding-left: 8px; }
+.fold-body .step { margin: 2px 0; }
+.turn-log { margin: 4px 0; }
+.turn-log-body { margin: 2px 0 2px 2px; padding-left: 8px; }
+.turn-log-body .fold { margin: 2px 0; }
+
+/* The group row is a header, not body copy: make it read like one, and align
+   its marker with the label instead of floating. */
+.fold > summary,
+.turn-log > summary { padding: 3px 0; }
+.fold-ic { width: 14px; }
+.fold-ic .icon { width: 14px; height: 14px; }
+
+/* A title line that survived (a phase with only one action under it) should not
+   look like a stray paragraph. */
+
+/* 模型勾选框：服务商常返回几十个模型，全部塞进 <select> 没法用 */
+.model-item .model-ck {
+  width: 18px; height: 18px; margin: 0 8px 0 0; flex: none;
+  accent-color: #4c8dff; cursor: pointer;
+}
+.model-item { align-items: center; }
+
+/* ================= 手机手感 ================= */
+
+/* 消息气泡的样式保持上游原样（操作按钮仍是 hover/选中时才出现）。 */
+
+/*
+ * 长按可选中：正文必须允许选择。折叠标题仍然不可选（那是按钮，不是文字）。
+ */
+.msg .body, .msg .body * { -webkit-user-select: text; user-select: text; }
+.msg .fold > summary, .msg .turn-log > summary { -webkit-user-select: none; user-select: none; }
+
+/* 代码块右上角的复制按钮 */
+.msg pre { position: relative; }
+.msg pre .code-copy {
+  position: absolute; top: 6px; right: 6px;
+  border: 1px solid rgba(127,137,150,.35);
+  background: rgba(127,137,150,.12);
+  color: var(--text-2); font-size: 11px; line-height: 1;
+  padding: 6px 9px; border-radius: 6px;
+  font-family: var(--font, sans-serif); cursor: pointer;
+}
+.msg pre .code-copy:active { background: rgba(127,137,150,.24); }
+
+/* 触摸目标不要按鼠标尺寸做：.chip 原来只有 ~28px 高 */
+.chip { min-height: 34px; }
+.more-item { min-height: 42px; }
+
+/* ============================================================
+   手机端显示：整体放大一档 + 子页面全屏
+   ============================================================ */
+
+/*
+ * 上游 style.css 是给桌面写的：正文 14px、按钮 12.5px、触摸目标 ~28px。
+ * 同样的尺寸挪到 6 寸屏上，中文偏小、按钮偏窄，读两行就费劲。
+ *
+ * 这里只做两件事，不做重构：
+ *   1. 把字号 / 行高 / 触摸目标整体放大一档（约 1.15×），一屏仍能看下足够多的行；
+ *   2. 所有「子页面」（设置、模型管理、记忆、日程、收藏、搜索、会话…）在手机上
+ *      铺满整屏，内部自己滚动 —— 桌面的 440px 浮层在手机上是又窄又矮的一条缝。
+ *
+ * 全部靠覆盖实现，不修改 web-src/ 里的上游文件；上游一改，这里仍然生效。
+ */
+
+/* -------------------------------------------------- 0. 系统栏安全区变量 */
+
+/*
+ * targetSdk 35 起 Android 强制 edge-to-edge，WebView 会铺到状态栏 / 手势条下面。
+ * 而 WebView 里 env(safe-area-inset-*) 恒为 0（那个变量只有 Safari 和带
+ * viewport-fit=cover 的内核才给），所以不能只靠 env() 让位。
+ *
+ * MainActivity 把真实的系统栏高度按 CSS px 写进 --sat / --sab（见 pushSafeArea），
+ * 这里保留 env() 作为桌面浏览器的兜底，两者取大。
+ */
+:root { --sat: 0px; --sab: 0px; }
+
+/* -------------------------------------------------- 1. 正文与触摸目标放大 */
+
+body { font-size: 15.5px; }
+
+/* 顶栏（含状态栏安全区，避免内容钻到刘海/挖孔下面） */
+#topbar {
+  padding: calc(8px + max(env(safe-area-inset-top, 0px), var(--sat, 0px))) 12px 8px;
+  gap: 6px;
+}
+.brand { font-size: 19px; }
+.brand-sub { font-size: 13px; }
+
+/* 通用 chip / 图标按钮：桌面 ~28px 高，手指点不准 */
+.chip {
+  font-size: 14px;
+  min-height: 40px;
+  padding: 8px 14px;
+}
+.chip.icon-only { padding: 8px 11px; }
+.chip.small { font-size: 12.5px; min-height: 32px; padding: 4px 10px; }
+.chip .icon, #topbar .icon, .icon-btn .icon { width: 20px; height: 20px; }
+.chip.small .icon { width: 14px; height: 14px; }
+
+/* 顶栏下拉菜单 */
+.more-menu { min-width: 216px; }
+.more-item { font-size: 15px; min-height: 46px; padding: 10px 12px; }
+.more-item .icon, .h-more-item .icon { width: 20px; height: 20px; }
+.h-more-item { font-size: 15px; min-height: 46px; }
+
+/* 侧栏条目 */
+.side-new { font-size: 15px; padding: 11px 14px; }
+.side-title { font-size: 14px; }
+.app-item, .h-item { font-size: 14.5px; }
+.h-search input { font-size: 14.5px; padding: 9px 10px 9px 32px; }
+.empty { font-size: 13.5px; }
+
+/* 对话正文：14 → 16.5px，行高同步略放 */
+.msg {
+  font-size: 16.5px;
+  line-height: 1.72;
+  max-width: 94%;
+  padding: 11px 14px;
+}
+.msg .who { font-size: 12.5px; }
+.msg code, .msg pre, .msg pre code { font-size: 14px; }
+.msg .act-btn, .msg.user .act-btn { font-size: 12.5px; padding: 5px 9px; }
+.msg .act-btn .icon, .msg.user .act-btn .icon { width: 16px; height: 16px; }
+.msg pre .code-copy { font-size: 12px; padding: 7px 10px; }
+
+/* 工具调用时间线（折叠行 / 单步 / 状态条） */
+.android-status { font-size: 13.5px; padding: 7px 11px; }
+.fold, .turn-log { font-size: 14.5px; }
+.fold > summary, .turn-log > summary { padding: 6px 0; }
+.fold-ic { width: 16px; }
+.fold-ic .icon { width: 16px; height: 16px; }
+.step { font-size: 14.5px; }
+.step-body { line-height: 1.6; }
+
+/*
+ * 工具调用的「入参 / 输出」块。
+ *
+ * 上游把它们当普通代码块画：rgba(127,137,150,.10) 的底 + 1px 边框。
+ * 桌面上这没什么，因为气泡是白的；到了手机的深色气泡里，它变成压在深色卡片
+ * 上的一块更深的黑 —— 一次工具调用叠两层黑方块，每层还各挤一个「复制」按钮，
+ * 一屏看下去全是方块。用户报的就是这个"黑底太丑"。
+ *
+ * 改法照抄 aaim-linux 引导页那套卡片（onboarding.css 的 .onb-list li）：
+ *   淡主题色底 + 1px 细边框 + 12px 圆角
+ * 这个配色的好处是深浅两套都成立 —— 浅色下是极淡的蓝，深色下是透出来的淡蓝，
+ * 都不会变成"更黑的一块"。
+ *
+ * 结构上一次工具调用只包一层（.tool-body），入参和结果都不再各自套壳：
+ *   入参 = 灰色等宽小字（JSON，读一眼就够）
+ *   输出 = 正文色的结果
+ *
+ * 选择器用 #msgList 而不是 .msg：折叠日志（.turn-log / .fold）是 #msgList 的
+ * 直接子节点，不在 .msg 里面，用 .msg 前缀会漏掉它们，底部的执行结果仍然是黑块。
+ */
+#msgList .tool-body {
+  background: rgba(30, 136, 229, 0.045);
+  border: 1px solid var(--border, rgba(43, 58, 74, 0.12));
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin: 4px 0 6px;
+}
+
+/* 入参：多数是 JSON，读一眼就够，压小、压淡，不再套壳 */
+#msgList .tool-input {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0 0 6px;
+  color: var(--muted, #98a2b3);
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-height: 180px;
+}
+
+/* 输出：结果本身，用次级正文色，和回答文字区分开但不抢眼 */
+#msgList .tool-output {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  color: var(--text-2, #607080);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+/* 工具块的复制按钮没有意义（入参是 JSON、输出是执行结果），挤在角落还挡字 */
+#msgList .tool-input .code-copy,
+#msgList .tool-output .code-copy { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  #msgList .tool-body {
+    /* 深色下把蓝提到 10%，用白色细边代替灰色边，和 aaim 引导页卡片观感一致 */
+    background: rgba(30, 136, 229, 0.10);
+    border-color: rgba(255, 255, 255, 0.09);
+  }
+}
+
+/* 欢迎页与建议按钮 */
+.welcome-title { font-size: 30px; }
+.welcome-sub { font-size: 15px; }
+.sugg-chip { font-size: 14px; padding: 9px 15px; }
+
+/* 输入区：字号放大 + 底部安全区，键盘弹出时也不贴边 */
+#inputBar { padding: 8px 10px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--sab, 0px))); }
+.input-card { padding: 10px 10px 10px 16px; border-radius: 20px; min-width: 0; }
+#input {
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 54px;
+  min-width: 0;          /* 否则 textarea 的固有宽度会把卡片顶出屏幕 */
+}
+#input::placeholder { font-size: 15px; }
+#fileChips .file-chip, #batchBar { font-size: 13px; }
+
+/* 轻提示 */
+.toast { font-size: 14px; padding: 11px 20px; }
+
+/* 横向不溢出：窄屏上任何一环的最小宽度都可能把整页顶出去 */
+#layout { min-width: 0; }
+#chatArea, #welcome, #msgList, #inputBar, .input-card { min-width: 0; }
+
+/* ------------------------------------------------ 2. 侧栏变成抽屉（≤900px） */
+
+/*
+ * 侧栏里那条「对话记录 ✕」和遮罩，**只在窄屏（抽屉模式）存在**。
+ *
+ * 宽屏下侧栏是常驻的一栏，顶栏的 ☰ 就够用了；再挂一个关闭按钮就是重复入口
+ * （而且"关闭"一个常驻栏本身就是荒谬操作）。
+ *
+ * 注意顺序：这条必须在下面的 @media 之前。同权重（都是类选择器）时后写的赢，
+ * 窄屏那条 display:flex 要能盖住这里的 display:none。
+ */
+.android-side-head,
+#androidScrim { display: none; }
+
+
+/*
+ * 桌面是「左栏 + 右侧聊天」两栏并排，390px 宽的手机上侧栏占掉 190px，
+ * 剩下的聊天区被挤成一条竖缝，输入框直接出界（这是本次改动前的实拍问题）。
+ * 窄屏改成抽屉：侧栏悬在聊天区之上，靠 ☰ 或从左边缘右滑开合。
+ */
+@media (max-width: 900px) {
+  /* 普通状态下顶栏/更多菜单要盖住聊天区；抽屉打开时再把 layout 抬到顶栏之上。 */
+  #topbar { z-index: 40; }
+  #layout { z-index: 30; padding: 6px; gap: 6px; }
+  #layout:has(#sidebar.mobile-open),
+  #layout:has(#sidebar:not(.collapsed)) { z-index: 50; }
+
+  #sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    /* 桌面 CSS 在 ≤760 写了 width:250px !important，这里必须同级覆盖 */
+    width: min(86vw, 340px) !important;
+    height: 100dvh;
+    margin: 0;
+    z-index: 90;
+    border-radius: 0 20px 20px 0;
+    padding: calc(12px + max(env(safe-area-inset-top, 0px), var(--sat, 0px))) 12px
+             calc(14px + max(env(safe-area-inset-bottom, 0px), var(--sab, 0px)));
+    box-shadow: 0 0 60px rgba(12, 24, 44, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  /* 新版桌面 app.js 用 .collapsed 表示侧栏收起（旧版用 .hidden）。
+     抽屉模式下收起必须真正隐藏，否则手机会一直看到侧栏。 */
+  #sidebar.collapsed { display: none; }
+  /* 抽屉浮在正文上，0.97 的半透明仍会透出顶栏文字，改成实色。 */
+  #sidebar.mobile-open { background: #f8fafc !important; }
+  html[data-theme="dark"] #sidebar.mobile-open { background: #1a1e25 !important; }
+
+  /* 上游靠 .hidden 直接 display:none；这里只把被覆盖的尺寸还原，避免残留负边距 */
+  #sidebar.hidden {
+    margin-left: 0;
+    width: min(86vw, 340px);
+    padding: calc(12px + max(env(safe-area-inset-top, 0px), var(--sat, 0px))) 12px
+             calc(14px + max(env(safe-area-inset-bottom, 0px), var(--sab, 0px)));
+  }
+
+  /*
+   * 原来只有"左滑"一种关法：顶栏那个 ☰ 的 z-index 是 20，抽屉是 90，抽屉一盖
+   * 上来按钮就点不到了；而下面的伪元素遮罩是 pointer-events:none，点空白也没
+   * 反应。所以这里给抽屉自己加一条「对话记录 ✕」，并用真实遮罩元素接点击。
+   */
+  .android-side-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 0 2px 9px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border, rgba(43, 58, 74, 0.12));
+  }
+  .android-side-head .t {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .android-side-head .x {
+    margin-left: auto;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .android-side-head .x:active { background: rgba(127, 137, 150, 0.2); }
+  .android-side-head .x .icon { width: 20px; height: 20px; }
+
+  /* 真实遮罩：点击即收起抽屉。z-index 在抽屉(90)之下、顶栏(20)之上 */
+  #androidScrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 85;
+    background: rgba(12, 22, 40, 0.34);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+  #androidScrim.on { opacity: 1; pointer-events: auto; }
+
+  /* 伪元素遮罩退场，避免和上面的真实遮罩叠成两层更暗 */
+  #layout:has(#sidebar:not(.hidden))::after { content: none; }
+
+  #chatArea { border-radius: 16px; }
+}
+
+/* -------------------------------------- 3. 子页面（modal）在手机上占满全屏 */
+
+/*
+ * 桌面的浮层是 440px / 86vh 的居中卡片，手机上等于「又窄又矮」。
+ * 子页面改成整屏页面：头部固定、内容自己滚、底部按钮贴底并避开手势条。
+ */
+
+/*
+ * 先补一个上游漏掉的致命细节：.modal-back 没有定位。
+ *
+ * style.css 只给 .modal-mask 写了 position:fixed / inset:0 / z-index:100，
+ * 而 .modal-back（模型管理、会话、活动记录、记忆、日程、搜索、收藏、帮助）
+ * 只有 opacity/visibility 两条 —— 也就是说它从来就不是覆盖层，只是页面流里
+ * 的一个普通 div。平时 opacity:0 一藏，谁也看不出来。
+ *
+ * 手机上就露馅了：从设置里点「我的收藏」，收藏页排在设置页后面的文档流里，
+ * 被 position:fixed + z-index:100 的设置页整块盖住，必须先把设置关掉才看得到。
+ * 用户报的就是这个。
+ */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  background: rgba(20, 32, 48, 0.35);
+}
+
+.modal-back,
+.modal-mask {
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+}
+
+.modal-back .modal,
+.modal-mask .modal {
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;        /* 滚动交给 .modal-body，头部和底部按钮始终可见 */
+  box-shadow: none;
+
+  /*
+   * 桌面上毛玻璃是加分项（后面只有一层背景），铺满整屏后就变成减分项：
+   * 半透明的设置页会把底下的聊天内容透出来，字叠字。
+   * 子页面既然已经是「一整个页面」，就用不透明的底。
+   */
+  background: #f6f8fc;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/*
+ * 弹入动画也不适合整屏页面：桌面是从中间放大弹出来（modalIn 从 scale .96 起），
+ * 铺满全屏后这一下缩放会让整页先缩一圈再撑开，观感像闪了一下。改成纯淡入。
+ * 注意权重：style.css 里是 `.modal-back.open .modal`（3 个类），只写
+ * `.modal-back .modal` 压不住，所以这里跟着写 .open / .closing。
+ */
+.modal-back.open .modal,
+.modal-mask.open .modal { animation: sheetFadeIn 0.16s ease both; }
+.modal-back.closing .modal,
+.modal-mask.closing .modal { animation: sheetFadeOut 0.14s ease both; }
+@keyframes sheetFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheetFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+@media (prefers-color-scheme: dark) {
+  .modal-back .modal,
+  .modal-mask .modal { background: #22262f; }
+}
+
+.modal-head {
+  flex: 0 0 auto;
+  padding: calc(14px + max(env(safe-area-inset-top, 0px), var(--sat, 0px))) 18px 12px;
+  font-size: 16px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--panel-border);
+}
+.modal-head .icon { width: 20px; height: 20px; }
+
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 18px 18px;
+  font-size: 15px;
+}
+.modal-body .lbl { font-size: 13.5px; }
+
+.modal-foot {
+  flex: 0 0 auto;
+  padding: 12px 18px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--sab, 0px)));
+  background: var(--panel-solid);
+}
+
+/* 子页面里的控件也跟着放大，避免「页面铺满了、字还是 12px」 */
+.search-in { font-size: 15px; padding: 10px 12px; min-height: 42px; }
+.model-item { font-size: 15px; padding: 9px 10px; min-height: 46px; }
+.model-item .model-ck { width: 20px; height: 20px; }
+.sr-list, .fav-list { max-height: none; }
+.sysapp-list button, .sysapp-list .item { font-size: 14.5px; }
+.seg .seg-item { font-size: 14px; }
+
+/* 子页面内容里的固定 max-height 是给桌面留的，手机上交给整页滚动 */
+#actPanelList, #convList { max-height: none !important; }
+
+/* ============================================================
+   1. 只保留一个会话 / 一个 AI 应用时，侧栏这两块是纯噪音
+   ============================================================ */
+
+/* 会话切换与 AI 应用列表（当前只有一个后端、一个应用）。保留 DOM，
+   app.js 的事件绑定不受影响，只是用户看不到重复入口。 */
+#convBtn, #appSec { display: none !important; }
+
+/* ============================================================
+   2. 设置面板：权限/工具/显示/帮助合并后的列表
+   ============================================================ */
+
+.android-settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+
+.android-settings-list .more-item {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  white-space: normal;
+  line-height: 1.35;
+  background: var(--panel-solid, #fff);
+  border: 1px solid var(--panel-border, rgba(0, 0, 0, .12));
+  border-radius: 10px;
+}
+
+.android-settings-list .more-item:hover { border-color: var(--blue, #1e88e5); }
+
+.android-settings-list .more-item .icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.android-perm-hint {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-2);
+  padding: 2px 2px 4px;
+}
+
+/* ============================================================
+   3. 实时思考 / 等模型 / 工具秒表
+   ============================================================ */
+
+/* 等模型的占位：比工具卡片更轻，只有一行文字 */
+.phase-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  color: var(--text-2);
+  font-size: 14px;
+  font-style: italic;
+  opacity: .9;
+}
+.phase-box .seg-ic { display: inline-flex; opacity: .7; }
+.phase-box .step-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 流式思考：标题在走秒，图标呼吸一下，表示"还在想" */
+.think-box.streaming > summary { color: var(--blue-dark, #1565c0); }
+.think-box.streaming > summary .seg-ic { animation: thinkPulse 1.4s ease-in-out infinite; }
+@keyframes thinkPulse {
+  0%, 100% { opacity: .45; transform: scale(.92); }
+  50%      { opacity: 1;   transform: scale(1.06); }
+}
+
+/* 运行中的工具：秒表在 summary 上，收起也看得到 */
+.tool-box.running > summary { color: var(--blue-dark, #1565c0); }
+.tool-box.running .step-label,
+.think-box.streaming .step-label,
+.phase-box .step-label { font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   4. 帮助中心
+   ============================================================ */
+
+.help-modal { max-width: 680px; width: min(680px, calc(100vw - 48px)); }
+.help-modal .modal-body { max-height: min(70vh, 640px); overflow-y: auto; }
+.help-hero {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, .12), rgba(139, 92, 246, .10));
+  border: 1px solid rgba(99, 102, 241, .22);
+  margin-bottom: 6px;
+}
+.help-hero-title { font-size: 17px; font-weight: 800; letter-spacing: .01em; margin-bottom: 6px; }
+.help-hero-sub { font-size: 13px; line-height: 1.65; color: var(--text-2); }
+.help-hero-sub b { color: var(--text); }
+.help-sec { margin-top: 14px; }
+.help-sec-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  margin-bottom: 8px;
+  letter-spacing: .02em;
+}
+.help-examples { display: flex; flex-direction: column; gap: 6px; }
+.help-ex {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--panel, #fff);
+  border: 1px solid var(--border, rgba(0, 0, 0, .1));
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color .12s ease, background .12s ease, transform .12s ease;
+}
+.help-ex b {
+  display: inline-block;
+  min-width: 62px;
+  margin-right: 8px;
+  color: var(--blue-dark, #1a73e8);
+  font-weight: 700;
+}
+.help-ex:hover {
+  border-color: rgba(59, 130, 246, .5);
+  background: var(--blue-soft, rgba(59, 130, 246, .08));
+  transform: translateX(2px);
+}
+.help-tip { font-size: 13px; line-height: 1.7; color: var(--text-2); }
+.help-tip b { color: var(--text); }
+.help-quote {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid rgba(59, 130, 246, .5);
+  background: rgba(59, 130, 246, .06);
+  border-radius: 0 8px 8px 0;
+  color: var(--text);
+}
+.help-quote-inline {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(59, 130, 246, .10);
+  color: var(--text);
+}
+
+/* 帮助页在手机上也走整屏 modal，不需要再限宽 */
+@media (max-width: 900px) {
+  .help-modal { max-width: 100vw; width: 100%; }
+  .help-modal .modal-body { max-height: none; }
+}
+
+/* ============================================================
+   实时执行计划（输入框上方）
+   ============================================================ */
+.android-plan {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 2px 6px;
+  border: 1px solid rgba(30, 136, 229, .24);
+  border-radius: 12px;
+  background: rgba(30, 136, 229, .06);
+  overflow: hidden;
+  position: relative;      /* 关闭按钮按它定位 */
+}
+
+/*
+ * 计划面板的关闭按钮。
+ *
+ * 任务跑完后，这个面板会一直占着输入框上方的一块地方（只显示「全部完成」），
+ * 用户没有任何办法把它收起来 —— 只能等下一轮 planSet 覆盖它。所以加一个 ✕。
+ */
+.android-plan-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  z-index: 1;
+}
+.android-plan-close:active { background: rgba(127, 137, 150, .22); }
+.android-plan-close .icon { width: 15px; height: 15px; }
+
+.android-plan.hidden { display: none; }
+@media (prefers-color-scheme: dark) {
+  .android-plan { background: rgba(74, 147, 255, .10); border-color: rgba(74, 147, 255, .30); }
+}
+.android-plan.has-blocked { border-color: rgba(229, 57, 53, .38); }
+
+.android-plan-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  /* 右边给关闭按钮让位，摘要文字不要钻到它下面 */
+  padding: 8px 34px 8px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.android-plan-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #fff;
+  background: var(--blue, #1e88e5);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+.android-plan-count {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue-dark, #1565c0);
+}
+.android-plan-current {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.android-plan-chev {
+  flex: 0 0 auto;
+  width: 18px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.android-plan-body {
+  padding: 0 11px 9px;
+  /*
+   * 原来固定 30vh：竖屏(760)有 228px，横屏(432)只剩 130px —— 只够 4.5 行，
+   * 第 5 步的文字被从中间横切掉一半（用户截图里的"渲染异常"就是这个）。
+   * 裁剪位置由 max-height 决定、不看内容边界，所以必然切在字中间。
+   *
+   * 改成按「可用高度」和「看得下 7~8 行」取小者，并留出底部提示的空间。
+   */
+  max-height: min(34vh, 300px);
+  overflow-y: auto;
+  overscroll-behavior: contain;      /* 滚到底别带着整个页面一起滚 */
+  -webkit-overflow-scrolling: touch;
+}
+
+/*
+ * 内容超出时的底部提示。
+ *
+ * 光有 overflow-y:auto 不够：手机上没有滚动条，用户看到最后一行被截断，
+ * 只会以为"渲染坏了"，而不是"可以往下滑"。这里用一层渐变压住底部，
+ * 再挂一条「还有 N 项」（数量由 JS 写进 data-more）。
+ */
+/* 内容超出时，底部给提示条让出 28px，别让最后一行被压住 */
+.android-plan-body.scrollable { padding-bottom: 28px; }
+
+/*
+ * 底部提示条。
+ *
+ * 两版都踩过坑：
+ *   1. sticky 伪元素 —— 浮在滚动内容上，直接压住第 8 步的文字；
+ *   2. 绝对定位在面板底部 —— 位置和 body 的最后一行重合，同样盖住字。
+ * 所以改成**流式元素**：放在滚动区之后、同一个面板里，永远不可能重叠。
+ * 它出现/消失会让面板高度变化 26px，这个代价换「绝不遮挡」值得。
+ */
+.android-plan-more {
+  display: block;
+  padding: 2px 11px 7px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--blue-dark, #1565c0);
+  text-align: center;
+}
+
+.android-plan-more.hidden { display: none; }
+
+/*
+ * 横屏（视口很矮）下：步骤区不能太贪。
+ * 实测 1016x516 时面板 168px + 输入框 76px = 244px，占掉 56% 屏幕。
+ * 这里压低上限、收紧行距；列表默认收起由 JS 负责。
+ */
+@media (max-height: 620px) {
+  .android-plan-body { max-height: 34vh; }
+  .android-plan-step { font-size: 12.5px; line-height: 1.38; }
+  .android-plan-steps { gap: 2px; }
+}
+.android-plan-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 5px;
+  line-height: 1.45;
+}
+.android-plan-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.android-plan-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.android-plan-mark {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 1;
+}
+.android-plan-mark.done { color: #fff; background: #43a047; border-color: #43a047; }
+.android-plan-mark.doing { color: #fff; background: var(--blue, #1e88e5); border-color: var(--blue, #1e88e5); animation: androidPlanPulse 1.3s ease-in-out infinite; }
+.android-plan-mark.blocked { color: #fff; background: #e53935; border-color: #e53935; }
+.android-plan-step.done .android-plan-text { color: var(--text-2); }
+.android-plan-step.doing .android-plan-text { color: var(--blue-dark, #1565c0); font-weight: 600; }
+.android-plan-step.blocked .android-plan-text { color: #c62828; }
+.android-plan-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+.android-plan-note {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+@keyframes androidPlanPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(30, 136, 229, .35); }
+  50%      { box-shadow: 0 0 0 4px rgba(30, 136, 229, .08); }
+}
+
+/* ============================================================
+   发送队列（当前任务结束后自动发送）
+   ============================================================ */
+.send-queue {
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  margin-bottom: 2px;
+}
+.send-queue.hidden { display: none; }
+.send-queue-mark {
+  flex: 0 0 auto;
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: #b26a00;
+  background: rgba(245, 158, 11, .16);
+  border: 1px solid rgba(245, 158, 11, .38);
+}
+.send-queue-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.send-queue-clear {
+  flex: 0 0 auto;
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+.send-queue-clear:active { background: rgba(229, 57, 53, .12); color: #c62828; }
+.icon-btn.queue-mode { background: #f59e0b; }
+
+
+/* ------------------------------------------------------------------
+   Android 实色浮层：手机背景有大量色斑，桌面那层 0.7 白的玻璃叠上去
+   字会透出来。设置页和二级菜单改为不透明，保证可读性。
+   ------------------------------------------------------------------ */
+.modal-mask .modal,
+.modal-back .modal {
+  background: #f6f8fc !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme="dark"] .modal-mask .modal,
+html[data-theme="dark"] .modal-back .modal {
+  background: #22262f !important;
+}
+.more-menu,
+.h-more-menu,
+.sel-menu,
+.h-item-menu {
+  background: #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme="dark"] .more-menu,
+html[data-theme="dark"] .h-more-menu,
+html[data-theme="dark"] .sel-menu,
+html[data-theme="dark"] .h-item-menu {
+  background: #22262f !important;
+}
+
+/* ------------------------------------------------------------------
+   字体大小设置：Android 的 .msg 16.5px 会盖掉桌面的 --answer-font，
+   这里重新按手机字号定义，并让 .msg 真正使用变量。
+   ------------------------------------------------------------------ */
+:root { --answer-font: 16.5px; }
+html[data-font="small"]  { --answer-font: 15px; }
+html[data-font="normal"] { --answer-font: 16.5px; }
+html[data-font="large"]  { --answer-font: 18px; }
+html[data-font="xlarge"] { --answer-font: 19.5px; }
+.msg, .msg.user { font-size: var(--answer-font); }
+
+/* 流式输出时每次滚动都走 smooth 会不断重启动画，看起来一直抖。 */
+#msgList { scroll-behavior: auto !important; }
+
+/* 手机上点按钮不要浏览器默认的蓝色高亮/焦点框。 */
+* { -webkit-tap-highlight-color: transparent; }
+button:focus,
+button:focus-visible,
+a:focus,
+a:focus-visible,
+[role="button"]:focus,
+[role="button"]:focus-visible,
+.chip:focus,
+.icon-btn:focus,
+.more-item:focus,
+.h-item:focus,
+.seg-item:focus,
+.sugg-chip:focus,
+.act-btn:focus {
+  outline: none !important;
+}
+
+/* 输入框保留自定义聚焦边，但不要浏览器默认蓝框 */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none !important;
+}
+:root { -webkit-focus-ring-color: transparent; }
+
+/* Android 设置页只留标题和控件，去掉大段说明文字，避免一屏全是字。 */
+#setTabApi > .muted,
+#setTabLook > .muted,
+#webModeHint { display: none !important; }
+
+
+/* 用户要求不展示执行计划面板。 */
+#androidPlan { display: none !important; }

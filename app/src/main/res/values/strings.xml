@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aaim</string>
+    <string name="a11y_label">Aaim 屏幕控制</string>
+    <string name="a11y_description">允许 Aaim 执行点击、滑动与返回等手势操作，以便 AI 助手代你操作手机。关闭后 AI 仍可看屏幕（截图 + 识别文字），但无法点击。</string>
+    <string name="proj_channel">屏幕采集</string>
+    <string name="task_channel_running">AI 任务进行中</string>
+    <string name="task_channel_done">AI 任务完成</string>
+    <string name="task_running_title">Aaim 正在执行任务</string>
+    <string name="task_working">正在操作手机…</string>
+    <string name="task_done_title">任务已完成</string>
+    <string name="task_failed_title">任务中止</string>
+    <string name="task_action_return">回到 Aaim</string>
+    <string name="task_action_open">打开 Aaim</string>
+    <string name="schedule_running">正在执行定时日程…</string>
+</resources>
