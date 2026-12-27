@@ -1,4 +1,4 @@
-# Aaim · Android
+# Aaim · Android · [中文](README.md) | [English](README.en.md)
 
 **Aaim 安卓版**：会看屏幕、会点按钮的手机 AI Agent。和 [Aaim 桌面版](https://github.com/lugui906/aaim-desktop) 同源，使用原生 Kotlin 实现，所有配置与数据保存在本机。
 
@@ -109,3 +109,7 @@ Aaim 只在实现对应功能时使用这些权限，对话与配置仅保存在
 ## 许可证
 
 [GPL-3.0-or-later](LICENSE)。
+
+---
+
+Copyright (C) 2026 **TS Soft · BSSN AI编程社** · 以 [GPL-3.0](LICENSE) 发布 · 详见 [NOTICE](NOTICE)。
