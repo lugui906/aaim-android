@@ -25,5 +25,5 @@
 - [Full Chinese manual](README-ANDROID.md)
 
 ## License & copyright
-Copyright (C) 2026 **TS Soft · BSSN AI Programming Club**.
+Copyright (C) 2027 **TS Soft · BSSN AI Programming Club**.
 Licensed under [GNU GPL v3.0](LICENSE) (GPL-3.0-only). See [`NOTICE`](NOTICE).

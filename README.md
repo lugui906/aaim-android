@@ -112,4 +112,4 @@ Aaim 只在实现对应功能时使用这些权限，对话与配置仅保存在
 
 ---
 
-Copyright (C) 2026 **TS Soft · BSSN AI编程社** · 以 [GPL-3.0](LICENSE) 发布 · 详见 [NOTICE](NOTICE)。
+Copyright (C) 2027 **TS Soft · BSSN AI编程社** · 以 [GPL-3.0](LICENSE) 发布 · 详见 [NOTICE](NOTICE)。
