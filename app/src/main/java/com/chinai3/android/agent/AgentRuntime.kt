@@ -86,7 +86,7 @@ class AgentRuntime(
     private fun responsesKey(model: String): String = baseUrl.trim().trimEnd('/') + "|" + model.lowercase()
     private fun useResponses(model: String): Boolean =
         responsesModels.contains(responsesKey(model)) ||
-            (baseUrl.contains("4sapi.org", true) &&
+            (baseUrl.contains("4sapi", true) &&
                 Regex("gpt-6|gpt-5|(^|[/:])o[1345](-|$)", RegexOption.IGNORE_CASE).containsMatchIn(model))
     fun clearResponsesFallback() { responsesModels.clear() }
 
