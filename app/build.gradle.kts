@@ -788,8 +788,8 @@ android {
         // 81 = 缓存/工具/思考/图片/计费六项修复
         // 82 = DeepSeek thinking reasoning_content 回传
         // 83 = 修复 reasoning_content 按工具数重复导致费用放大
-        versionCode = 100
-        versionName = "1.1.00"
+        versionCode = 101
+        versionName = "1.1.01"
 
         // arm64 only — this APK is the deliverable
         ndk { abiFilters += listOf("arm64-v8a") }
