@@ -213,7 +213,9 @@ class AgentRuntime(
                 .timeout(Duration.ofMinutes(30))
             .temperature(0.2)
             .maxTokens(maxTokens)
-        val effort = if (voice) "low" else thinkLevel
+        val baseEffort = if (voice) "low" else thinkLevel
+        val effort = if (baseEffort == "off" && !voice &&
+            Regex("(^|[/:])o[1345](-|$)|gpt-5", RegexOption.IGNORE_CASE).containsMatchIn(model)) "medium" else baseEffort
         if (effort != "off" && supportsReasoning(model)) {
             // Providers that do not support reasoning simply ignore these; the
             // turn still works, the model just has nothing to stream back.
@@ -257,7 +259,9 @@ class AgentRuntime(
                 .timeout(Duration.ofMinutes(30))
             .temperature(0.2)
             .maxTokens(maxTokens)
-        val effort = if (voice) "low" else thinkLevel
+        val baseEffortS = if (voice) "low" else thinkLevel
+        val effort = if (baseEffortS == "off" && !voice &&
+            Regex("(^|[/:])o[1345](-|$)|gpt-5", RegexOption.IGNORE_CASE).containsMatchIn(model)) "medium" else baseEffortS
         if (effort != "off" && supportsReasoning(model)) {
             runCatching {
                 b.reasoningEffort(effort)

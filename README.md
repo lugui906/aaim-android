@@ -5,7 +5,7 @@
 - 界面：WebView 本地 Web GUI，支持浅色 / 深色与手机布局
 - 形态：普通应用 + 悬浮小窗 + 快捷设置磁贴
 - 平台：Android 8.0+（minSdk 26），arm64-v8a
-- 当前版本：1.0.93（`app/build.gradle.kts`）
+- 当前版本：1.0.94（`app/build.gradle.kts`）
 
 ## 能力
 
