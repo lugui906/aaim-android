@@ -1,5 +1,17 @@
 # Aaim Android 更新日志
 
+## 1.0.97
+
+- **新增生图（AI 文生图）支持**：
+  - 新工具 `generateImage`：Agent 可直接根据提示词生成图片（`prompt`、可选 `size` / `model`），生成后自动保存本地并返回路径，工具卡片内直接显示生成图片，回答消息中也支持图片预览。
+  - 兼容 OpenAI Images API：`POST {base}/v1/images/generations`，支持 `b64_json` 与 `url` 两种返回格式；地址/Key 可独立配置，留空时沿用当前模型配置。
+  - 设置 → 接口与密钥新增「生图 API（文生图）」：可配置生图接口地址、生图 API Key、生图模型（如 `gpt-image-1` / `dall-e-3` / `flux` / `qwen-image`）和默认尺寸，支持清除生图 Key。
+  - 新增「测试生图」区域：输入提示词即可在设置页直接生成并预览图片。
+  - 生成图片保存到应用图片目录 `generated/`，并在 Android 10+ 自动写入系统相册 `Pictures/Aaim`。
+  - 新增接口 `POST /api/image/generate`，配置项 `image_gen_base` / `image_gen_key` / `image_gen_model` / `image_gen_size`。
+  - 生图设置支持中/英/日/法/西多语言。
+
+
 ## 1.0.96
 
 - **修复余额查询等功能显示 404 not found**：补齐 Android 后端与桌面前端对齐的接口：`GET /api/quota`（DeepSeek / Moonshot / OpenRouter / OpenAI 余额与额度解析，查不到时返回可读说明）、`/api/autostart`（明确提示 Android 不支持开机自启）、`/api/logs`、`/api/logs/clear`、`/api/logs/client`、`/api/file`（聊天图片/截图本地文件读取）、`/api/pick-files`（自动回退文件选择上传）、`/api/shutdown`、`/api/ui/hello`、`/api/ui/bye`、`/api/window/minimize`、`/api/window/restore`。

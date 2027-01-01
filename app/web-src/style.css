@@ -4240,3 +4240,5 @@ html[data-theme="dark"] .sh-preview { background:rgba(0,0,0,.25); }
     .settings-content { padding: 14px 14px 22px; }
     .settings-jumps { grid-template-columns: 1fr 1fr; }
 }
+
+#imageGenPreview .msg-image { display:block; max-width:min(340px,100%); max-height:340px; border-radius:10px; margin-top:10px; cursor:zoom-in; }

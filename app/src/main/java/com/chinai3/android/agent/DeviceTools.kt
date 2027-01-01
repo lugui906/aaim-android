@@ -1084,6 +1084,23 @@ class DeviceTools(
         @P(name = "query", description = "搜索关键词") query: String,
     ): String = runBlocking(Dispatchers.IO) { WebTools.search(query) }
 
+    @Tool("AI 生图（文生图）：根据提示词调用已配置的生图 API 生成图片，保存到本机并返回图片路径。支持 OpenAI 兼容 /v1/images/generations 接口（如 gpt-image-1 / dall-e-3 / Flux / SiliconFlow 等）；用户要求画图、生成图片、做海报/插画时使用。")
+    fun generateImage(
+        @P(name = "prompt", description = "图片描述提示词，越具体越好（主体、场景、风格、光线等）") prompt: String,
+        @P(name = "size", description = "可选尺寸，如 1024x1024、1024x1536、512x512；留空用设置里的默认尺寸", required = false) size: String = "",
+        @P(name = "model", description = "可选生图模型；留空用设置里的默认模型", required = false) model: String = "",
+    ): String = runBlocking(Dispatchers.IO) {
+        val prefs = ctx.getSharedPreferences("chinai3", Context.MODE_PRIVATE)
+        val r = ImageGen.generate(ctx, prefs, prompt, size, model)
+        if (!r.ok) "ERROR: ${r.message}"
+        else buildString {
+            append("已生成图片（模型 ${r.model}）\n")
+            append("保存路径：${r.path}\n")
+            append("图片：${r.path}")
+            if (r.savedToGallery) append("\n同时已保存到系统相册 Pictures/Aaim")
+        }
+    }
+
     @Tool("DeepSeek 图片搜索（支持以文搜图 text_to_image 与以图搜图 image_to_image，可附带区域 region 相对坐标 JSON）。返回图片临时链接（7天有效）、来源与摘要。")
     fun imageSearch(
         @P(name = "mode", description = "text_to_image 或 image_to_image", required = false) mode: String = "text_to_image",

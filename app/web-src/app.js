@@ -1378,6 +1378,18 @@ function fillToolBody(s, b) {
     op.className = "tool-output";
     op.innerHTML = ansiToHtml(s.running ? "（执行中…）" : prettyToolOutput(s.output || "(无输出)"));
     b.appendChild(op);
+    if (s.tool === "generateImage" && !s.running) {
+        const m = String(s.output || "").match(/((?:\/[A-Za-z0-9_.\-]+)+\.(?:png|jpe?g|webp|gif|bmp))/i);
+        if (m) {
+            const img = document.createElement("img");
+            img.className = "msg-image";
+            img.src = "/api/file?path=" + encodeURIComponent(m[1]);
+            img.alt = "生成图片";
+            img.dataset.path = m[1];
+            img.addEventListener("click", () => { try { openImagePreview(m[1], "生成图片"); } catch (e) { } });
+            b.appendChild(img);
+        }
+    }
 }
 
 function segEl(s, lazy = false) {
@@ -5090,7 +5102,23 @@ function fillToolApi() {
     const state = document.getElementById("toolApiState");
     if (state) state.textContent = config.web_api_key_set ? "Key：已单独设置" : "Key：沿用模型 Key";
 }
+function fillImageGen() {
+    const base = document.getElementById("imageGenBaseInput");
+    if (base && document.activeElement !== base) base.value = config.image_gen_base || "";
+    const model = document.getElementById("imageGenModelInput");
+    if (model && document.activeElement !== model) model.value = config.image_gen_model || "";
+    const size = document.getElementById("imageGenSizeInput");
+    if (size && document.activeElement !== size) size.value = config.image_gen_size || "";
+    const key = document.getElementById("imageGenKeyInput");
+    if (key) {
+        key.value = "";
+        key.placeholder = config.image_gen_key_set ? "已设置生图 API Key（留空保持不变）" : "生图 API Key（留空=沿用模型 Key）";
+    }
+    const state = document.getElementById("imageGenState");
+    if (state) state.textContent = config.image_gen_key_set ? "Key：已单独设置" : "Key：沿用模型 Key";
+}
 function bindAndroidNewUi() {
+    try { fillImageGen(); } catch (e) { }
     const lang = document.getElementById("uiLang");
     if (lang) {
         lang.value = (typeof uiLang === "function") ? uiLang() : (config.ui_lang || "zh");
@@ -5098,7 +5126,7 @@ function bindAndroidNewUi() {
             config.ui_lang = lang.value;
             api("/api/config", { method: "POST", body: JSON.stringify({ ui_lang: lang.value }) }).catch(() => { });
             try { applyI18n(); } catch (e) { }
-            try { fillFeatureModels(); fillToolApi(); } catch (e) { }
+            try { fillFeatureModels(); fillToolApi(); fillImageGen(); } catch (e) { }
         };
     }
     const seg = document.getElementById("unlimitedModeSeg");
@@ -5150,6 +5178,65 @@ function bindAndroidNewUi() {
             try { config = Object.assign(config, await api("/api/config")); } catch (e) { }
             fillToolApi(); toast("已清除工具 API Key");
         } catch (e) { }
+    };
+    const igSave = document.getElementById("imageGenSave");
+    if (igSave) igSave.onclick = async () => {
+        const body = {
+            image_gen_base: ((document.getElementById("imageGenBaseInput") || {}).value || "").trim(),
+            image_gen_model: ((document.getElementById("imageGenModelInput") || {}).value || "").trim(),
+            image_gen_size: ((document.getElementById("imageGenSizeInput") || {}).value || "").trim(),
+        };
+        const kv = ((document.getElementById("imageGenKeyInput") || {}).value || "").trim();
+        if (kv) body.image_gen_key = kv;
+        try {
+            const d = await api("/api/config", { method: "POST", body: JSON.stringify(body) });
+            if (d && d.ok === false) { toast(d.error || "保存失败"); return; }
+            try { config = Object.assign(config, await api("/api/config")); } catch (e) { }
+            fillImageGen(); toast("生图配置已保存");
+        } catch (e) { toast("保存失败"); }
+    };
+    const igClear = document.getElementById("imageGenKeyClear");
+    if (igClear) igClear.onclick = async () => {
+        try {
+            await api("/api/config", { method: "POST", body: JSON.stringify({ image_gen_key: "" }) });
+            try { config = Object.assign(config, await api("/api/config")); } catch (e) { }
+            fillImageGen(); toast("已清除生图 API Key");
+        } catch (e) { }
+    };
+    const igTest = document.getElementById("imageGenTestBtn");
+    if (igTest) igTest.onclick = async () => {
+        const state = document.getElementById("imageGenTestState");
+        const box = document.getElementById("imageGenPreview");
+        const prompt = (((document.getElementById("imageGenTestPrompt") || {}).value || "").trim())
+            || "一只在阳光下打盹的橘猫，高清写实";
+        const size = ((document.getElementById("imageGenSizeInput") || {}).value || "").trim();
+        igTest.disabled = true;
+        if (state) state.textContent = "正在生成图片，请稍候…";
+        if (box) box.innerHTML = "";
+        try {
+            const d = await api("/api/image/generate", { method: "POST", body: JSON.stringify({ prompt: prompt, size: size }) });
+            if (d && d.ok && d.path) {
+                if (state) state.textContent = "已生成：" + d.path + (d.saved_to_gallery ? "（已保存到相册 Pictures/Aaim）" : "");
+                if (box) {
+                    const img = document.createElement("img");
+                    img.className = "msg-image";
+                    img.src = "/api/file?path=" + encodeURIComponent(d.path);
+                    img.alt = "生成图片";
+                    img.addEventListener("click", () => { try { openImagePreview(d.path, "生成图片"); } catch (e) { } });
+                    box.appendChild(img);
+                }
+                toast("生图成功");
+            } else {
+                const msg = (d && (d.message || d.error)) || "生成失败";
+                if (state) state.textContent = "生成失败：" + msg;
+                toast("生图失败：" + msg);
+            }
+        } catch (e) {
+            if (state) state.textContent = "生成失败：" + ((e && e.message) || e);
+            toast("生图失败");
+        } finally {
+            igTest.disabled = false;
+        }
     };
 }
 /* ================= 初始化 ================= */

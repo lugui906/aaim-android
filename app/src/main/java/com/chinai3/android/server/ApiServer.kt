@@ -694,6 +694,10 @@ class ApiServer(
                 put("web_api_style", prefs.getString("web_api_style", "deepseek") ?: "deepseek")
                 put("web_api_base", prefs.getString("web_api_base", "") ?: "")
                 put("web_api_key_set", !(prefs.getString("web_api_key", "") ?: "").isBlank())
+                put("image_gen_base", prefs.getString("image_gen_base", "") ?: "")
+                put("image_gen_key_set", !(prefs.getString("image_gen_key", "") ?: "").isBlank())
+                put("image_gen_model", prefs.getString("image_gen_model", "") ?: "")
+                put("image_gen_size", prefs.getString("image_gen_size", "1024x1024") ?: "1024x1024")
                 put("web_search_strategy", prefs.getString("web_search_strategy", "turbo") ?: "turbo")
                 put("enabled_models", buildJsonArray { agent.enabledModels.forEach { add(it) } })
                 put("better_chat_enabled", prefs.getBoolean("better_chat_enabled", true))
@@ -792,6 +796,10 @@ class ApiServer(
             // Always re-sync: the search key falls back to the model key, which
             // may have just changed in this same request.
             if (webChanged || o.str("apikey") != null) agent.syncWebConfig()
+            o.str("image_gen_base")?.let { prefs.edit().putString("image_gen_base", it.trim()).apply() }
+            o.str("image_gen_key")?.let { prefs.edit().putString("image_gen_key", it.trim()).apply() }
+            o.str("image_gen_model")?.let { prefs.edit().putString("image_gen_model", it.trim().take(120)).apply() }
+            o.str("image_gen_size")?.let { prefs.edit().putString("image_gen_size", it.trim().take(40)).apply() }
             o.str("ui_lang")?.let {
                 val lv = it.trim().lowercase().takeIf { x -> x in setOf("zh", "en", "ja", "fr", "es") } ?: "zh"
                 prefs.edit().putString("ui_lang", lv).apply()
@@ -818,6 +826,25 @@ class ApiServer(
                 put("ok", true)
                 put("deep_think", agent.deepThink)
                 put("think_level", agent.thinkLevel)
+            })
+        }
+
+        // ---- 生图 API（OpenAI 兼容 /images/generations） ----
+        post("/api/image/generate") {
+            val o = call.safeObj()
+            val prompt = o.str("prompt").orEmpty().trim()
+            val size = o.str("size").orEmpty()
+            val model = o.str("model").orEmpty()
+            val r = withContext(Dispatchers.IO) {
+                com.chinai3.android.agent.ImageGen.generate(ctx, prefs, prompt, size, model)
+            }
+            call.respond(buildJsonObject {
+                put("ok", r.ok)
+                put("path", r.path)
+                put("model", r.model)
+                put("message", r.message)
+                put("saved_to_gallery", r.savedToGallery)
+                if (!r.ok) put("error", r.message)
             })
         }
 
