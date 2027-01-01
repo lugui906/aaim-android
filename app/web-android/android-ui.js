@@ -245,23 +245,8 @@
     var lab = document.createElement("span");
     lab.className = "fold-label";
     lab.textContent = labelText;
-    var meta = document.createElement("span");
-    meta.className = "fold-meta";
-    // segs.length 是时间线段数（think + tool + text），不是模型步数/工具数。
-    var toolCount = 0;
-    var thinkCount = 0;
-    segs.forEach(function (s) {
-      if (!s) return;
-      if (s.type === "tool") toolCount++;
-      else if (s.type === "think") thinkCount++;
-    });
-    var stats = [];
-    if (toolCount) stats.push(toolCount + " 次工具");
-    if (thinkCount) stats.push(thinkCount + " 段思考");
-    if (!stats.length) stats.push(segs.length + " 段");
-    meta.textContent = stats.join(" · ") + " · " + (fmtSec(groupMs(segs)) || "0s");
+    // 折叠行右侧不显示工具/思考/时长统计；用量在回答下方用量胶囊里。
     sum.appendChild(lab);
-    sum.appendChild(meta);
     det.appendChild(sum);
 
     var wrap = document.createElement("div");

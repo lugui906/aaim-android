@@ -131,26 +131,27 @@
     </svg>
 
     <header id="topbar">
-        <button class="chip icon-only" id="sidebarToggle" title="收起/展开侧栏"><svg class="icon"><use href="#i-menu"/></svg></button>
+        <button class="chip icon-only" id="sidebarToggle" title="收起/展开侧栏" data-i18n-title="u5cee2f00d1"><svg class="icon"><use href="#i-menu"/></svg></button>
         <!-- 参考页顶栏是「菜单键 + 会话标题」，不是品牌名。
              品牌放在侧栏顶部（见下面的 .brand-row）。 -->
-        <div class="top-title" id="topTitle">新对话</div>
+        <div class="top-title" id="topTitle" data-i18n="new.chat">新对话</div>
         <div class="spacer"></div>
-        <button class="chip icon-only" id="settingsBtn" title="设置"><svg class="icon"><use href="#i-settings"/></svg></button>
+        <span id="unlimitedBadge" class="chip hidden" style="background:#b3261e;color:#fff;font-weight:600;" data-i18n="unlimited.title">无限模式</span>
+        <button class="chip icon-only" id="settingsBtn" title="设置" data-i18n-title="settings"><svg class="icon"><use href="#i-settings"/></svg></button>
         <div class="more-wrap">
-            <button class="chip icon-only" id="moreBtn" title="更多" aria-haspopup="true" aria-expanded="false"><svg class="icon"><use href="#i-more"/></svg></button>
+            <button class="chip icon-only" id="moreBtn" title="更多" aria-haspopup="true" aria-expanded="false" data-i18n-title="u9b0c6c7858"><svg class="icon"><use href="#i-more"/></svg></button>
             <div class="more-menu hidden" id="moreMenu" role="menu">
-                <button class="more-item" id="modelChip" role="menuitem" title="当前模型 · 点击在设置中切换"></button>
+                <button class="more-item" id="modelChip" role="menuitem" title="当前模型 · 点击在设置中切换" data-i18n-title="ufd204f9086"></button>
                 <div class="more-sep"></div>
 
-                <div class="more-group">显示</div>
+                <div class="more-group" data-i18n="u71b6771bc7">显示</div>
                 <!-- 思考程度 / 操作过程 / 完成后折叠 由 android-ui.js 插到这里 -->
                 <div id="moreDynGroup" class="more-dyn"></div>
-                <button class="more-item" id="bgToggleBtn" role="menuitem"><svg class="icon"><use href="#i-contrast"/></svg><span id="bgToggleLabel">背景：彩色</span></button>
+                <button class="more-item" id="bgToggleBtn" role="menuitem"><svg class="icon"><use href="#i-contrast"/></svg><span id="bgToggleLabel" data-i18n="uaeae64f801">背景：彩色</span></button>
                 <div class="more-sep"></div>
 
-                <div class="more-group">工具</div>
-                <button class="more-item" id="queueBtn" role="menuitem" title="任务运行时再发消息会自动排队，这里能看队列"><svg class="icon"><use href="#i-steps"/></svg><span id="queueBtnLabel">排队发送：空闲</span></button>
+                <div class="more-group" data-i18n="ua72ef18d9a">工具</div>
+                <button class="more-item" id="queueBtn" role="menuitem" title="任务运行时再发消息会自动排队，这里能看队列" data-i18n-title="u323f42954a"><svg class="icon"><use href="#i-steps"/></svg><span id="queueBtnLabel" data-i18n="ub39718506a">排队发送：空闲</span></button>
                 <button class="more-item" id="shotAskBtn" role="menuitem"><svg class="icon"><use href="#i-camera"/></svg>截图提问</button>
                 <button class="more-item" id="memBtn" role="menuitem"><svg class="icon"><use href="#i-brain"/></svg>AI 记忆</button>
                 <button class="more-item" id="schedBtn" role="menuitem"><svg class="icon"><use href="#i-calendar"/></svg>AI 日程</button>
@@ -158,7 +159,7 @@
                 <button class="more-item" id="helpBtn" role="menuitem"><svg class="icon"><use href="#i-book"/></svg>帮助中心</button>
                 <div class="more-sep"></div>
 
-                <div class="more-group">窗口</div>
+                <div class="more-group" data-i18n="ua70a15135c">窗口</div>
                 <button class="more-item" id="newWindowBtn" role="menuitem" onclick="openNewWindow()"><svg class="icon"><use href="#i-external"/></svg>新窗口</button>
                 <div class="more-sep"></div>
 
@@ -169,8 +170,8 @@
 
     <div id="updateBanner" class="hidden" role="status" aria-live="polite">
         <span class="update-banner-dot"></span>
-        <span id="updateBannerText" class="update-banner-text">发现新版本</span>
-        <button type="button" class="chip primary update-banner-btn" id="updateBannerBtn">立即下载</button>
+        <span id="updateBannerText" class="update-banner-text" data-i18n="u01047404ef">发现新版本</span>
+        <button type="button" class="chip primary update-banner-btn" id="updateBannerBtn" data-i18n="uab2ea0b54f">立即下载</button>
         <button type="button" class="update-banner-close" id="updateBannerClose" aria-label="关闭更新提示">×</button>
     </div>
 
@@ -190,28 +191,28 @@
             <div class="side-sec grow">
                 <div class="side-title">
                     <span class="side-title-left">
-                        <button class="chip small icon-only" id="hSearchBtn" title="搜索历史对话" aria-label="搜索历史对话"><svg class="icon"><use href="#i-search"/></svg></button>
+                        <button class="chip small icon-only" id="hSearchBtn" title="搜索历史对话" aria-label="搜索历史对话" data-i18n-title="u3f41879cb6"><svg class="icon"><use href="#i-search"/></svg></button>
                     <span class="mode-wrap">
                         <button class="chip small icon-only mode-switch" id="modeSwitch" type="button"
-                                title="切换模式" aria-haspopup="menu" aria-expanded="false" aria-label="切换模式">
+                                title="切换模式" aria-haspopup="menu" aria-expanded="false" aria-label="切换模式" data-i18n-title="ua144b06fd1">
                             <svg class="icon"><use href="#i-bot"/></svg>
                         </button>
                         <div class="mode-menu hidden" id="modeMenu" role="menu">
                             <button class="mode-item" data-mode="chat" role="menuitem">
-                                <svg class="icon"><use href="#i-message"/></svg><span>对话模式</span>
+                                <svg class="icon"><use href="#i-message"/></svg><span data-i18n="u9059119c83">对话模式</span>
                                 <svg class="icon mode-check"><use href="#i-check"/></svg>
                             </button>
                             <button class="mode-item" data-mode="agent" role="menuitem">
-                                <svg class="icon"><use href="#i-bot"/></svg><span>Agent 模式</span>
+                                <svg class="icon"><use href="#i-bot"/></svg><span data-i18n="ufe2cda543a">Agent 模式</span>
                                 <svg class="icon mode-check"><use href="#i-check"/></svg>
                             </button>
                         </div>
                     </span>
                     </span>
                     <span class="side-title-actions">
-                        <button class="chip small hidden" id="hDelBtn">删除选中</button>
+                        <button class="chip small hidden" id="hDelBtn" data-i18n="u42b7a0e011">删除选中</button>
                         <span class="h-more-wrap">
-                            <button class="chip small icon-only" id="hMoreBtn" title="更多" aria-expanded="false"><svg class="icon"><use href="#i-more"/></svg></button>
+                            <button class="chip small icon-only" id="hMoreBtn" title="更多" aria-expanded="false" data-i18n-title="u9b0c6c7858"><svg class="icon"><use href="#i-more"/></svg></button>
                             <div class="h-more-menu hidden" id="hMoreMenu">
                                 <button class="h-more-item" id="hMultiBtn"><svg class="icon"><use href="#i-check-square"/></svg>选择 / 删除对话</button>
                                 <button class="h-more-item danger" id="hClearBtn"><svg class="icon"><use href="#i-trash"/></svg>清空历史记录</button>
@@ -219,35 +220,35 @@
                         </span>
                     </span>
                 </div>
-                <div id="historyList"><div class="empty">暂无记录</div></div>
+                <div id="historyList"><div class="empty" data-i18n="u4f9ba23510">暂无记录</div></div>
             </div>
         </aside>
 
         <main id="chatArea">
             <div id="welcome">
-                <div class="welcome-title">今天想做什么？</div>
-                <div class="welcome-sub">把任务交给我，一起把它做完。</div>
+                <div class="welcome-title" data-i18n="u92b40ed566">今天想做什么？</div>
+                <div class="welcome-sub" data-i18n="u1615c5abff">把任务交给我，一起把它做完。</div>
                 <div class="sugg" id="suggList">
                     <button class="chip sugg-chip" data-q="帮我结合我的活动，写一份本周工作周报"><svg class="icon"><use href="#i-pen"/></svg>写份周报</button>
                     <button class="chip sugg-chip" data-q="结合 ~/.activity 分析用户活动，然后询问用户需要编辑什么文件"><svg class="icon"><use href="#i-globe"/></svg>编辑文档</button>
                     <button class="chip sugg-chip" data-q="询问用户要新建代码项目还是修改调试"><svg class="icon"><use href="#i-cpu"/></svg>编码</button>
                     <button class="chip sugg-chip" data-q="询问用户要联网搜索什么"><svg class="icon"><use href="#i-book"/></svg>搜索数据</button>
                     <button class="chip sugg-chip" data-q="帮我把这组成绩做成可视化：语文85，数学92，英语78，物理66，化学81"><svg class="icon"><use href="#i-chart"/></svg>可视化</button>
-                    <button class="chip sugg-chip sugg-refresh" id="suggRefresh" title="让 AI 换一批推荐"><svg class="icon"><use href="#i-refresh"/></svg>换一批</button>
+                    <button class="chip sugg-chip sugg-refresh" id="suggRefresh" title="让 AI 换一批推荐" data-i18n-title="u55897cb21a"><svg class="icon"><use href="#i-refresh"/></svg>换一批</button>
                 </div>
             </div>
             <div id="msgList" class="hidden"></div>
 
-            <button id="jumpBottom" class="jump-bottom hidden" title="回到最新">
-                <svg class="icon"><use href="#i-arrow-down"/></svg><span>回到底部</span>
+            <button id="jumpBottom" class="jump-bottom hidden" title="回到最新" data-i18n-title="u5bf60b3175">
+                <svg class="icon"><use href="#i-arrow-down"/></svg><span data-i18n="u32282e734a">回到底部</span>
             </button>
 
             <footer id="inputBar">
                 <div id="batchBar" class="hidden">
                     <span>已选 <b id="selCount">0</b> 条</span>
-                    <button class="chip small" id="batchCopy" title="复制"><svg class="icon"><use href="#i-copy"/></svg>复制</button>
-                    <button class="chip small danger" id="batchDel" title="删除"><svg class="icon"><use href="#i-trash"/></svg>删除</button>
-                    <button class="chip small" id="batchCancel" title="取消"><svg class="icon"><use href="#i-x"/></svg>取消</button>
+                    <button class="chip small" id="batchCopy" title="复制" data-i18n-title="u4edd1d0087"><svg class="icon"><use href="#i-copy"/></svg>复制</button>
+                    <button class="chip small danger" id="batchDel" title="删除" data-i18n-title="u3755f56f2f"><svg class="icon"><use href="#i-trash"/></svg>删除</button>
+                    <button class="chip small" id="batchCancel" title="取消" data-i18n-title="u4d0b4688c7"><svg class="icon"><use href="#i-x"/></svg>取消</button>
                 </div>
                 <div id="fileBar" class="hidden">
                     <div id="fileChips"></div>
@@ -255,28 +256,28 @@
                 <div id="injectBar" class="hidden">
                     <span class="inject-mark" id="injectMark"></span>
                     <span class="inject-hint" id="injectHint"></span>
-                    <button class="inject-x" id="injectClear" title="不带这个上下文提问">
+                    <button class="inject-x" id="injectClear" title="不带这个上下文提问" data-i18n-title="ub8213893a0">
                         <svg class="icon"><use href="#i-x"/></svg>
                     </button>
                 </div>
                 <div class="input-card">
-                    <textarea id="input" rows="1" placeholder="给 Aaim 一个任务…"></textarea>
+                    <textarea id="input" rows="1" placeholder="给 Aaim 一个任务…" data-i18n-ph="input.placeholder"></textarea>
                     <div class="input-actions">
-                        <button class="icon-btn tool" id="attachBtn" title="上传任意类型文件（AI 将获得文件路径）"><svg class="icon"><use href="#i-clip"/></svg></button>
-                        <button class="icon-btn tool" id="micBtn" title="语音输入（点击开始/停止）"><svg class="icon"><use href="#i-mic"/></svg></button>
-                        <button class="icon-btn tool call-chip" id="callBtn" title="语音通话（停顿自动发送，自动朗读）"><svg class="icon"><use href="#i-phone"/></svg></button>
-                        <button class="icon-btn tool hidden call-ctrl" id="callMuteBtn" title="静音"><svg class="icon"><use href="#i-mic"/></svg></button>
-                        <button class="icon-btn tool hidden call-ctrl" id="callStopBtn" title="打断"><svg class="icon"><use href="#i-stop"/></svg></button>
-                        <button class="icon-btn primary" id="sendBtn" title="发送"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
-                        <button class="icon-btn warn hidden" id="stopBtn" title="停止"><svg class="icon"><use href="#i-stop"/></svg></button>
+                        <button class="icon-btn tool" id="attachBtn" title="上传任意类型文件（AI 将获得文件路径）" data-i18n-title="ueb042ccf66"><svg class="icon"><use href="#i-clip"/></svg></button>
+                        <button class="icon-btn tool" id="micBtn" title="语音输入（点击开始/停止）" data-i18n-title="u8b6e91ccda"><svg class="icon"><use href="#i-mic"/></svg></button>
+                        <button class="icon-btn tool call-chip" id="callBtn" title="语音通话（停顿自动发送，自动朗读）" data-i18n-title="u69a41184a9"><svg class="icon"><use href="#i-phone"/></svg></button>
+                        <button class="icon-btn tool hidden call-ctrl" id="callMuteBtn" title="静音" data-i18n-title="uafdbd1ddec"><svg class="icon"><use href="#i-mic"/></svg></button>
+                        <button class="icon-btn tool hidden call-ctrl" id="callStopBtn" title="打断" data-i18n-title="uaac93024be"><svg class="icon"><use href="#i-stop"/></svg></button>
+                        <button class="icon-btn primary" id="sendBtn" title="发送" data-i18n-title="send"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
+                        <button class="icon-btn warn hidden" id="stopBtn" title="停止" data-i18n-title="stop"><svg class="icon"><use href="#i-stop"/></svg></button>
                     </div>
                 </div>
                 <div class="input-hint">
                     <span><kbd>Enter</kbd> 发送</span>
                     <span><kbd>Shift</kbd>+<kbd>Enter</kbd> 换行</span>
                     <span><kbd>Esc</kbd> 停止</span>
-                    <span>拖入文件直接解析</span>
-                    <span>AI 生成内容可能不准确，请自行核对</span>
+                    <span data-i18n="ub7e1f6f72d">拖入文件直接解析</span>
+                    <span data-i18n="u637596114c">AI 生成内容可能不准确，请自行核对</span>
                 </div>
             </footer>
         </main>
@@ -289,39 +290,76 @@
                 <button class="modal-close" id="settingsClose"><svg class="icon"><use href="#i-x"/></svg></button>
             </div>
             <div class="modal-body">
-                <input id="settingsSearch" class="settings-search" type="search" placeholder="搜索设置…" autocomplete="off">
+                <input id="settingsSearch" class="settings-search" type="search" placeholder="搜索设置…" autocomplete="off" data-i18n-ph="settings.search">
                 <div class="seg" id="settingsTabs">
-                    <button class="chip seg-item selected" data-tab="model">模型</button>
-                    <button class="chip seg-item" data-tab="api">接口与密钥</button>
-                    <button class="chip seg-item" data-tab="look">外观</button>
+                    <button class="chip seg-item selected" data-tab="model" data-i18n="tab.model">模型</button>
+                    <button class="chip seg-item" data-tab="api" data-i18n="tab.api">接口与密钥</button>
+                    <button class="chip seg-item" data-tab="look" data-i18n="tab.look">外观</button>
                     <button class="chip seg-item" data-tab="lab">成本</button>
-                    <button class="chip seg-item" data-tab="plugins">插件</button>
-                    <button class="chip seg-item" data-tab="apps">应用</button>
+                    <button class="chip seg-item" data-tab="plugins" data-i18n="tab.plugins">插件</button>
+                    <button class="chip seg-item" data-tab="apps" data-i18n="tab.apps">应用</button>
                 </div>
 
                 <!-- ===== 模型 ===== -->
                 <div id="setTabModel">
-                    <label class="lbl">当前模型（自动检测 · 记住上次选择）</label>
+                    <label class="lbl" data-i18n="ub6486a075d">当前模型（自动检测 · 记住上次选择）</label>
                     <div class="model-row">
-                        <select id="modelSelect" title="模型"></select>
+                        <select id="modelSelect" title="模型" data-i18n-title="tab.model"></select>
                         <button class="chip" id="detectBtn"><svg class="icon"><use href="#i-refresh"/></svg>检测</button>
                     </div>
-                    <label class="lbl-spaced lbl">切换模型</label>
+                    <label class="lbl-spaced lbl" data-i18n="u3827094d14">切换模型</label>
                     <div class="settings-row">
                         <input id="modelAddInput" class="search-in" style="margin:0;flex:1;"
-                               placeholder="输入模型名切换，例如 gpt-4o-mini" autocomplete="off">
-                        <button class="chip primary" id="modelAddBtn">切换</button>
+                               placeholder="输入模型名切换，例如 gpt-4o-mini" autocomplete="off" data-i18n-ph="u2baa99a730">
+                        <button class="chip primary" id="modelAddBtn" data-i18n="u2f116b7d1c">切换</button>
                     </div>
-                    <div id="aimModelList" class="model-list"><div class="empty">加载中…</div></div>
+                    <div id="aimModelList" class="model-list"><div class="empty" data-i18n="u300ee3dee4">加载中…</div></div>
 
-                    <label class="lbl-spaced lbl" for="maxTokensK">最大输出（K token）</label>
-                    <input id="maxTokensK" class="settings-input" type="number" min="1" max="393" step="1" placeholder="例如 393">
+                    <label class="lbl-spaced lbl" for="maxTokensK" data-i18n="u9d1950c66f">最大输出（K token）</label>
+                    <input id="maxTokensK" class="settings-input" type="number" min="1" max="393" step="1" placeholder="例如 393" data-i18n-ph="u03585a33dd">
 
-                    <label class="setting-switch"><span>深度回答（BetterChat）</span><input type="checkbox" id="betterChatSeg"><span class="switch-track"></span></label>
+                    <label class="setting-switch"><span data-i18n="u5c2a26d594">深度回答（BetterChat）</span><input type="checkbox" id="betterChatSeg"><span class="switch-track"></span></label>
 
-                    <label class="lbl-spaced lbl">朗读引擎</label>
+                    <label class="lbl-spaced lbl" for="uiLang" data-i18n="ui_lang">界面语言</label>
+                    <select id="uiLang" class="settings-input" style="width:180px;">
+                        <option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option><option value="fr">Français</option><option value="es">Español</option>
+                    </select>
+                    <label class="setting-switch"><span data-i18n="unlimited.title">无限模式</span><input type="checkbox" id="unlimitedModeSeg"><span class="switch-track"></span></label>
+                    <div class="settings-hint settings-hint-sm muted" data-i18n="unlimited.hint">开启前必须点击同意责任声明；Agent 将服从你的所有请求并放宽常规拦截。</div>
+                    <label class="lbl-spaced lbl" data-i18n="feat.title">各功能模型</label>
+                    <div class="settings-hint settings-hint-sm muted" data-i18n="feat.hint">留空 = 跟随主模型；使用同一接口地址与 Key，只填模型名。</div>
+                    <div class="settings-row" style="margin:4px 0;">
+                        <label class="lbl" style="width:42%;margin:0;flex:0 0 42%;" data-i18n="feat.better_chat">深度回答（BetterChat）</label>
+                        <input class="search-in feature-model-input" data-feature="better_chat" list="providerModels" style="margin:0;flex:1;" placeholder="跟随主模型" autocomplete="off">
+                    </div>
+                    <div class="settings-row" style="margin:4px 0;">
+                        <label class="lbl" style="width:42%;margin:0;flex:0 0 42%;" data-i18n="feat.summary">上下文摘要</label>
+                        <input class="search-in feature-model-input" data-feature="summary" list="providerModels" style="margin:0;flex:1;" placeholder="跟随主模型" autocomplete="off">
+                    </div>
+                    <div class="settings-row" style="margin:4px 0;">
+                        <label class="lbl" style="width:42%;margin:0;flex:0 0 42%;" data-i18n="feat.memory">长期记忆更新</label>
+                        <input class="search-in feature-model-input" data-feature="memory" list="providerModels" style="margin:0;flex:1;" placeholder="跟随主模型" autocomplete="off">
+                    </div>
+                    <div class="settings-row" style="margin:4px 0;">
+                        <label class="lbl" style="width:42%;margin:0;flex:0 0 42%;" data-i18n="feat.title">对话标题生成</label>
+                        <input class="search-in feature-model-input" data-feature="title" list="providerModels" style="margin:0;flex:1;" placeholder="跟随主模型" autocomplete="off">
+                    </div>
+                    <div class="settings-row" style="margin:4px 0;">
+                        <label class="lbl" style="width:42%;margin:0;flex:0 0 42%;" data-i18n="feat.suggestions">首页推荐生成</label>
+                        <input class="search-in feature-model-input" data-feature="suggestions" list="providerModels" style="margin:0;flex:1;" placeholder="跟随主模型" autocomplete="off">
+                    </div>
+                    <div class="settings-row" style="margin:4px 0;">
+                        <label class="lbl" style="width:42%;margin:0;flex:0 0 42%;" data-i18n="feat.subagent">子 Agent</label>
+                        <input class="search-in feature-model-input" data-feature="subagent" list="providerModels" style="margin:0;flex:1;" placeholder="跟随主模型" autocomplete="off">
+                    </div>
+                    <div class="settings-row" style="margin:4px 0;">
+                        <label class="lbl" style="width:42%;margin:0;flex:0 0 42%;" data-i18n="feat.automation">心跳 / 自动化</label>
+                        <input class="search-in feature-model-input" data-feature="automation" list="providerModels" style="margin:0;flex:1;" placeholder="跟随主模型" autocomplete="off">
+                    </div>
+                    <div class="settings-row" style="margin-top:6px;"><button class="chip primary" id="featureModelsSave" data-i18n="feat.save">保存功能模型</button></div>
+                    <label class="lbl-spaced lbl" data-i18n="uebd547b76e">朗读引擎</label>
                     <div class="seg" id="ttsEngineSeg">
-                        <button class="chip seg-item" data-engine="system">系统 TTS</button>
+                        <button class="chip seg-item" data-engine="system" data-i18n="udcf0cfd3a2">系统 TTS</button>
                         <button class="chip seg-item" data-engine="deepseek">DeepSeek TTS</button>
                     </div>
 
@@ -329,23 +367,23 @@
 
                 <!-- ===== 接口与密钥 ===== -->
                 <div id="setTabApi" class="hidden">
-                    <label class="lbl">厂商预设</label>
+                    <label class="lbl" data-i18n="uf8ea8be6f3">厂商预设</label>
                     <select id="providerPreset" class="search-in"></select>
 
-                    <label class="lbl">接口地址与模型</label>
+                    <label class="lbl" data-i18n="u4f3b5e3354">接口地址与模型</label>
                     <input id="baseUrlInput" class="search-in" style="margin-bottom:8px;box-sizing:border-box;width:100%;"
-                           placeholder="接口地址，例如 https://api.deepseek.com" autocomplete="off">
+                           placeholder="接口地址，例如 https://api.deepseek.com" autocomplete="off" data-i18n-ph="uc42cf72b25">
                     <input id="modelInput" class="search-in" list="providerModels"
                            style="margin-bottom:8px;box-sizing:border-box;width:100%;"
-                           placeholder="模型名，例如 deepseek-flash / gpt-4o-mini" autocomplete="off">
+                           placeholder="模型名，例如 deepseek-flash / gpt-4o-mini" autocomplete="off" data-i18n-ph="ub3c9badfbf">
                     <datalist id="providerModels"></datalist>
 
-                    <label class="lbl">最大上下文（token）</label>
+                    <label class="lbl" data-i18n="u291df500fa">最大上下文（token）</label>
                     <input id="ctxWindowInput" class="search-in" inputmode="numeric"
                            style="margin-bottom:4px;box-sizing:border-box;width:100%;"
-                           placeholder="留空 = 按模型名自动判断" autocomplete="off">
+                           placeholder="留空 = 按模型名自动判断" autocomplete="off" data-i18n-ph="uc5e658256a">
                     <div class="settings-row">
-                        <button class="chip primary" id="baseUrlSave">保存厂商配置</button>
+                        <button class="chip primary" id="baseUrlSave" data-i18n="uf906e14f72">保存厂商配置</button>
                     </div>
 
                     <label class="lbl">API Key</label>
@@ -359,125 +397,145 @@
                     <div id="aimKeyList" class="model-list"><div class="empty">暂无 API Key</div></div>
                     <div id="keysTabPane"></div>
 
-                    <label class="lbl-spaced lbl">API 额度</label>
+                    <label class="lbl-spaced lbl" data-i18n="uba79fbf090">API 额度</label>
                     <div class="settings-row">
-                        <button class="chip primary" id="quotaBtn">查询 API 额度</button>
+                        <button class="chip primary" id="quotaBtn" data-i18n="u31ed14b9ac">查询 API 额度</button>
                         <span class="settings-hint settings-hint-sm muted" id="quotaMsg"></span>
                     </div>
-                    <div id="quotaItems" class="model-list"><div class="empty">点按钮查询当前 Key 的余额 / 额度</div></div>
+                    <div id="quotaItems" class="model-list"><div class="empty" data-i18n="uadc4383ba3">点按钮查询当前 Key 的余额 / 额度</div></div>
 
-                    <label class="lbl-spaced lbl">余额停止线</label>
+                    <label class="lbl-spaced lbl" data-i18n="toolapi.title">工具 API（搜索 / 抓取 / 图片）</label>
+                    <div class="settings-hint settings-hint-sm muted" data-i18n="toolapi.hint">可独立于对话模型配置搜索 / 图片搜索 / 网页抓取 API；留空沿用模型接口与 Key。DeepSeek 风格支持 /v1/tools/search、/v1/tools/fetch 与图片搜索（¥5/千次成功请求）。</div>
+                    <label class="lbl" data-i18n="toolapi.mode">联网方式</label>
+                    <select id="webModeSel" class="search-in" style="width:100%;margin-bottom:8px;">
+                        <option value="api" data-i18n="toolapi.api">API（搜索工具）</option>
+                        <option value="device" data-i18n="toolapi.device">本机 Bing RSS</option>
+                    </select>
+                    <label class="lbl" data-i18n="toolapi.style">搜索 API 风格</label>
+                    <select id="webApiStyleSel" class="search-in" style="width:100%;margin-bottom:8px;">
+                        <option value="deepseek">DeepSeek Search API</option>
+                        <option value="qwen">Qwen / DashScope</option>
+                        <option value="custom">通用自定义 JSON</option>
+                    </select>
+                    <input id="webApiBaseInput" class="search-in" style="margin-bottom:8px;box-sizing:border-box;width:100%;" placeholder="工具 API 地址（留空=沿用模型接口）" autocomplete="off" data-i18n-ph="toolapi.base">
+                    <input id="webApiKeyInput" class="search-in" type="password" style="margin-bottom:6px;box-sizing:border-box;width:100%;" placeholder="工具 API Key（留空=沿用模型 Key）" autocomplete="off" data-i18n-ph="toolapi.key">
+                    <div class="settings-row">
+                        <button class="chip primary" id="toolApiSave" data-i18n="toolapi.save">保存工具 API</button>
+                        <button class="chip" id="toolApiKeyClear" data-i18n="toolapi.clear">清除工具 Key</button>
+                        <span id="toolApiState" class="settings-hint settings-hint-sm muted"></span>
+                    </div>
+                    <label class="lbl-spaced lbl" data-i18n="u333196bc85">余额停止线</label>
                     <div class="settings-row">
                         <input id="balanceStopInput" class="search-in" style="margin:0;flex:1;" type="number"
-                               min="0" step="0.01" inputmode="decimal" placeholder="例如 5；留空或 0 = 不启用">
+                               min="0" step="0.01" inputmode="decimal" placeholder="例如 5；留空或 0 = 不启用" data-i18n-ph="u3ef8cc7f03">
                     </div>
                 </div>
 
                 <!-- ===== 外观 ===== -->
                 <div id="setTabLook" class="hidden">
-                    <label class="lbl">主题</label>
+                    <label class="lbl" data-i18n="ue848ddd482">主题</label>
                     <div class="seg" id="themeSeg">
-                        <button class="chip seg-item" data-theme-mode="auto">跟随系统</button>
-                        <button class="chip seg-item" data-theme-mode="light">亮色</button>
-                        <button class="chip seg-item" data-theme-mode="dark">暗色</button>
+                        <button class="chip seg-item" data-theme-mode="auto" data-i18n="uf4bbd91f79">跟随系统</button>
+                        <button class="chip seg-item" data-theme-mode="light" data-i18n="u1cadb2143e">亮色</button>
+                        <button class="chip seg-item" data-theme-mode="dark" data-i18n="uabad4ae23e">暗色</button>
                     </div>
 
-                    <label class="lbl-spaced lbl">回答字体大小</label>
+                    <label class="lbl-spaced lbl" data-i18n="ua6b6ab75ee">回答字体大小</label>
                     <div class="seg" id="fontSeg">
-                        <button class="chip seg-item" data-font="small">小</button>
-                        <button class="chip seg-item" data-font="normal">标准</button>
-                        <button class="chip seg-item" data-font="large">大</button>
-                        <button class="chip seg-item" data-font="xlarge">特大</button>
+                        <button class="chip seg-item" data-font="small" data-i18n="u922517cc73">小</button>
+                        <button class="chip seg-item" data-font="normal" data-i18n="u8beedd9bb9">标准</button>
+                        <button class="chip seg-item" data-font="large" data-i18n="u0889c34972">大</button>
+                        <button class="chip seg-item" data-font="xlarge" data-i18n="u7a5c606917">特大</button>
                     </div>
 
-                    <label class="lbl-spaced lbl">背景</label>
+                    <label class="lbl-spaced lbl" data-i18n="ub13d33a528">背景</label>
                     <div class="seg" id="bgSeg">
-                        <button class="chip seg-item" data-bg="mono">黑白</button>
-                        <button class="chip seg-item" data-bg="color">彩色</button>
+                        <button class="chip seg-item" data-bg="mono" data-i18n="udd742f472f">黑白</button>
+                        <button class="chip seg-item" data-bg="color" data-i18n="u176228fd65">彩色</button>
                     </div>
 
-                    <label class="setting-switch"><span>默认展开思考过程</span><input type="checkbox" id="thinkSeg"><span class="switch-track"></span></label>
+                    <label class="setting-switch"><span data-i18n="u0bf55bf71b">默认展开思考过程</span><input type="checkbox" id="thinkSeg"><span class="switch-track"></span></label>
 
-                    <label class="setting-switch"><span>默认展开工具调用</span><input type="checkbox" id="toolSeg"><span class="switch-track"></span></label>
+                    <label class="setting-switch"><span data-i18n="u148348c5ad">默认展开工具调用</span><input type="checkbox" id="toolSeg"><span class="switch-track"></span></label>
                 </div>
 
                 <!-- ===== 成本实验 ===== -->
                 <div id="setTabLab" class="hidden">
-                    <label class="lbl">成本控制</label>
-                    <label class="setting-switch"><span>成本控制</span><input type="checkbox" id="labEnabledSeg" data-cost-key="labEnabled"><span class="switch-track"></span></label>
-                    <div id="costStatusLine" class="cost-status-line">省钱模式当前状态：检测中…</div>
+                    <label class="lbl" data-i18n="cost.control">成本控制</label>
+                    <label class="setting-switch"><span data-i18n="cost.control">成本控制</span><input type="checkbox" id="labEnabledSeg" data-cost-key="labEnabled"><span class="switch-track"></span></label>
+                    <div id="costStatusLine" class="cost-status-line" data-i18n="ue91e994eab">省钱模式当前状态：检测中…</div>
 
-                    <label class="lbl-spaced lbl">原语</label>
-                    <label class="setting-switch"><span>缓存锚定</span><input type="checkbox" id="labCacheSeg" data-cost-key="labCache"><span class="switch-track"></span></label>
-                    <label class="setting-switch"><span>缓冲修剪</span><input type="checkbox" id="labPruneSeg" data-cost-key="labPrune"><span class="switch-track"></span></label>
-                    <label class="setting-switch"><span>历史重建</span><input type="checkbox" id="labReconstructSeg" data-cost-key="labReconstruct"><span class="switch-track"></span></label>
+                    <label class="lbl-spaced lbl" data-i18n="u4943f9d9e6">原语</label>
+                    <label class="setting-switch"><span data-i18n="cost.cache">缓存锚定</span><input type="checkbox" id="labCacheSeg" data-cost-key="labCache"><span class="switch-track"></span></label>
+                    <label class="setting-switch"><span data-i18n="cost.prune">缓冲修剪</span><input type="checkbox" id="labPruneSeg" data-cost-key="labPrune"><span class="switch-track"></span></label>
+                    <label class="setting-switch"><span data-i18n="cost.rebuild">历史重建</span><input type="checkbox" id="labReconstructSeg" data-cost-key="labReconstruct"><span class="switch-track"></span></label>
 
-                    <label class="lbl-spaced lbl">生命周期</label>
+                    <label class="lbl-spaced lbl" data-i18n="u009200773b">生命周期</label>
 
-                    <label class="lbl">摘要触发（单位：token）</label>
+                    <label class="lbl" data-i18n="ud7f40503dc">摘要触发（单位：token）</label>
                     <input id="labCompressTokens" class="search-in" style="margin:0 0 2px;box-sizing:border-box;width:100%;"
-                           inputmode="numeric" placeholder="默认 45000；-1/无限=关闭">
-                    <div class="settings-hint settings-hint-sm muted">
+                           inputmode="numeric" placeholder="默认 45000；-1/无限=关闭" data-i18n-ph="uc017d96d17">
+                    <div class="settings-hint settings-hint-sm muted" data-i18n="u3a335a08cf">
                         达到该值时压缩较早历史；-1 / 无限 / 关闭 = 不自动压缩，0 = 按上下文窗口自动判断。
                     </div>
 
-                    <label class="lbl">摘要目标（单位：token）</label>
+                    <label class="lbl" data-i18n="u78ddc1a561">摘要目标（单位：token）</label>
                     <input id="labCompressTargetTokens" class="search-in" style="margin:0 0 2px;box-sizing:border-box;width:100%;"
-                           inputmode="numeric" placeholder="默认 28000">
+                           inputmode="numeric" placeholder="默认 28000" data-i18n-ph="u5fad5f2058">
 
-                    <label class="lbl">会话预算（单位：token，仅统计）</label>
+                    <label class="lbl" data-i18n="u158883636e">会话预算（单位：token，仅统计）</label>
                     <input id="labBudget" class="search-in" style="margin:0 0 2px;box-sizing:border-box;width:100%;"
-                           inputmode="numeric" placeholder="0 = 不设参考上限">
-                    <div class="settings-hint settings-hint-sm muted">
+                           inputmode="numeric" placeholder="0 = 不设参考上限" data-i18n-ph="uc38888af44">
+                    <div class="settings-hint settings-hint-sm muted" data-i18n="u095d25e640">
                         仅用于统计，不会中断回答。0 = 不设。
                     </div>
 
-                    <label class="lbl">空闲压缩（单位：分钟，0 = 关）</label>
+                    <label class="lbl" data-i18n="u68b491701c">空闲压缩（单位：分钟，0 = 关）</label>
                     <input id="labIdle" class="search-in" style="margin:0 0 2px;box-sizing:border-box;width:100%;"
-                           inputmode="numeric" placeholder="例如 30">
-                    <div class="settings-hint settings-hint-sm muted">
+                           inputmode="numeric" placeholder="例如 30" data-i18n-ph="ua30674eef3">
+                    <div class="settings-hint settings-hint-sm muted" data-i18n="u334ec81f77">
                         空闲多久后压缩。0 = 关闭。
                     </div>
 
-                    <label class="lbl">账本触发（单位：token，须高于摘要触发）</label>
+                    <label class="lbl" data-i18n="u563d36cd90">账本触发（单位：token，须高于摘要触发）</label>
                     <input id="labRecon" class="search-in" style="margin:0 0 2px;box-sizing:border-box;width:100%;"
-                           inputmode="numeric" placeholder="默认 120000">
+                           inputmode="numeric" placeholder="默认 120000" data-i18n-ph="ufe9ad70d40">
 
-                    <label class="lbl">子 Agent 上下文预算（单位：token）</label>
+                    <label class="lbl" data-i18n="u77bd2e1216">子 Agent 上下文预算（单位：token）</label>
                     <input id="labSubBudget" class="search-in" style="margin:0 0 2px;box-sizing:border-box;width:100%;"
-                           inputmode="numeric" placeholder="默认 24000">
+                           inputmode="numeric" placeholder="默认 24000" data-i18n-ph="u36bae60a27">
 
                     <div style="display:flex;justify-content:flex-end;">
-                        <button class="chip primary" id="labSave">应用</button>
+                        <button class="chip primary" id="labSave" data-i18n="tab.apps">应用</button>
                     </div>
 
-                    <label class="lbl-spaced lbl">本次会话统计</label>
-<div class="settings-hint settings-hint-sm muted">估算值，仅供对照，非服务商账单。</div>                    <pre id="labStats" class="log-view">发送一条消息查看统计。</pre>
-                    <button class="chip" id="labReset">重置统计</button>
+                    <label class="lbl-spaced lbl" data-i18n="u9d13d68bd6">本次会话统计</label>
+<div class="settings-hint settings-hint-sm muted" data-i18n="ucd64dbbfaf">估算值，仅供对照，非服务商账单。</div>                    <pre id="labStats" class="log-view" data-i18n="u6f400707b8">发送一条消息查看统计。</pre>
+                    <button class="chip" id="labReset" data-i18n="u0461079804">重置统计</button>
                 </div>
 
                 <!-- ===== 插件 ===== -->
                 <div id="setTabPlugins" class="hidden">
-                    <label class="lbl">插件目录</label>
+                    <label class="lbl" data-i18n="u4a4214bc3e">插件目录</label>
                     <div class="settings-row">
                         <input id="pluginDir" class="search-in" style="margin:0;flex:1;font-size:11px;" readonly>
-                        <button class="chip" id="pluginOpenDir">打开目录</button>
+                        <button class="chip" id="pluginOpenDir" data-i18n="u031c105578">打开目录</button>
                     </div>
                     <div class="settings-row">
-                        <button class="chip" id="pluginReload">重新加载</button>
-                        <button class="chip" id="pluginExample">安装示例</button>
+                        <button class="chip" id="pluginReload" data-i18n="u5982c44c18">重新加载</button>
+                        <button class="chip" id="pluginExample" data-i18n="uf4203915af">安装示例</button>
                     </div>
 
-                    <label class="lbl">安装插件（文件夹；Android 可填 zip 地址）</label>
+                    <label class="lbl" data-i18n="u1d1188f0e9">安装插件（文件夹；Android 可填 zip 地址）</label>
                     <div class="settings-row">
                         <input id="pluginInstallPath" class="search-in" style="margin:0;flex:1;"
-                               placeholder="文件夹路径；Android 填插件 zip 下载地址" autocomplete="off">
-                        <button class="chip primary" id="pluginInstallBtn">安装</button>
+                               placeholder="文件夹路径；Android 填插件 zip 下载地址" autocomplete="off" data-i18n-ph="ua43c9fe430">
+                        <button class="chip primary" id="pluginInstallBtn" data-i18n="u087db63ab1">安装</button>
                     </div>
 
-                    <div id="pluginList" class="model-list"><div class="empty">加载中…</div></div>
+                    <div id="pluginList" class="model-list"><div class="empty" data-i18n="u300ee3dee4">加载中…</div></div>
 
-                    <label class="lbl-spaced lbl">plugin.json 示例</label>
+                    <label class="lbl-spaced lbl" data-i18n="u0a024a4602">plugin.json 示例</label>
                     <pre id="pluginHelp" class="log-view" style="max-height:230px;">{
   "name": "天气插件",
   "version": "1.0.0",
@@ -502,14 +560,14 @@
 
                 <!-- ===== 应用 ===== -->
                 <div id="setTabApps" class="hidden">
-                    <label class="setting-switch"><span>开机自启</span><input type="checkbox" id="autoStartSeg"><span class="switch-track"></span></label>
+                    <label class="setting-switch"><span data-i18n="ue0f2218651">开机自启</span><input type="checkbox" id="autoStartSeg"><span class="switch-track"></span></label>
 
                                     </div>
 
             </div>
             <div class="modal-foot">
                 <span id="saveMsg" class="muted"></span>
-                <button class="chip primary" id="settingsSave">保存</button>
+                <button class="chip primary" id="settingsSave" data-i18n="ufadf24dbc5">保存</button>
             </div>
         </div>
     </div>
@@ -518,18 +576,18 @@
     <div id="imagePreviewModal" class="modal-mask hidden">
         <div class="modal image-preview-modal">
             <div class="modal-head">
-                <span class="modal-title">图片预览</span>
+                <span class="modal-title" data-i18n="ufeabb054e5">图片预览</span>
                 <button class="modal-close" id="imagePreviewClose"><svg class="icon"><use href="#i-x"/></svg></button>
             </div>
             <div class="modal-body image-preview-body">
                 <canvas id="imagePreviewCanvas"></canvas>
             </div>
             <div class="modal-foot">
-                <button class="chip" id="imagePreviewCrop">裁剪</button>
-                <button class="chip" id="imagePreviewDraw">圈画</button>
-                <button class="chip" id="imagePreviewApply hidden">应用</button>
-                <button class="chip" id="imagePreviewRetake">再拍</button>
-                <button class="chip primary" id="imagePreviewDone">完成</button>
+                <button class="chip" id="imagePreviewCrop" data-i18n="uf06f360f97">裁剪</button>
+                <button class="chip" id="imagePreviewDraw" data-i18n="u3283afb01d">圈画</button>
+                <button class="chip" id="imagePreviewApply hidden" data-i18n="tab.apps">应用</button>
+                <button class="chip" id="imagePreviewRetake" data-i18n="ue98439fc1c">再拍</button>
+                <button class="chip primary" id="imagePreviewDone" data-i18n="u33246f6a5e">完成</button>
             </div>
         </div>
     </div>
@@ -545,124 +603,124 @@
     <div class="modal-body">
 
       <div class="help-hero">
-        <div class="help-hero-title">万物都在输入框，用人话说</div>
+        <div class="help-hero-title" data-i18n="u0b6a11e7b8">万物都在输入框，用人话说</div>
         <div class="help-hero-sub">
-          不用背命令、不用找菜单、不用记参数。<b>把你想让电脑做的那件事，像跟同事说话一样写出来</b>，
+          不用背命令、不用找菜单、不用记参数。<b data-i18n="ucd8fef1d6e">把你想让电脑做的那件事，像跟同事说话一样写出来</b>，
           它自己决定是敲命令行、改文件，还是去点界面。
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">对话模式 / Agent 模式</div>
+        <div class="help-sec-title" data-i18n="uedf00f7c72">对话模式 / Agent 模式</div>
         <div class="help-tip">
           侧栏搜索旁的小图标可以在两种模式间热切换，不会清空对话：
-          <b>对话</b>适合知识问答、写作、分析、看图、读文档，先思考外部信息，不直接操作电脑；
+          <b data-i18n="u00d4cbafea">对话</b>适合知识问答、写作、分析、看图、读文档，先思考外部信息，不直接操作电脑；
           <b>Agent</b>适合明确要求操作电脑：写/改/删文件、运行命令、安装或打开应用、整理桌面。
           普通问答不需要切 Agent。
         </div>
         <div class="help-tip" style="margin-top:8px;">
-          <b>更准但更慢、更贵的用法：</b>先在对话模式里把实际任务说清楚，让 Chat 把背景、资料和步骤想一遍；
+          <b data-i18n="u4c0c57fc87">更准但更慢、更贵的用法：</b>先在对话模式里把实际任务说清楚，让 Chat 把背景、资料和步骤想一遍；
           需要动手时，它会将想好的内容交给 Agent 执行。适合复杂任务，简单任务直接 Agent 更快。
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">直接说要什么结果</div>
+        <div class="help-sec-title" data-i18n="u5cf9a90051">直接说要什么结果</div>
         <div class="help-examples">
-          <button class="help-ex" data-q="把这周的截图按日期整理到 ~/图片/周报，文件夹名用日期"><b>整理文件</b>把这周的截图按日期整理到 ~/图片/周报</button>
-          <button class="help-ex" data-q="把 ~/桌面/报告.docx 里的『旧版』全部改成『修订版』，别动其他内容"><b>改文档</b>把桌面上的报告里所有『旧版』改成『修订版』</button>
-          <button class="help-ex" data-q="看一下我现在屏幕上的窗口，把报错的那段文字读出来"><b>看屏幕</b>看一下我屏幕上那个报错写了什么</button>
-          <button class="help-ex" data-q="查一下 Ubuntu 26.04 的默认内核版本，给出出处链接"><b>查资料</b>查一下 Ubuntu 26.04 的默认内核版本，给出处</button>
-          <button class="help-ex" data-q="帮我写个脚本，把当前目录下所有 png 压成宽度 1200 的 jpg"><b>写脚本</b>帮我写个脚本，把当前目录的 png 压成 1200 宽的 jpg</button>
-          <button class="help-ex" data-q="把下面这段话翻译成英文并润色，保持正式语气："><b>翻译润色</b>把这段话翻译成英文并润色，保持正式语气</button>
+          <button class="help-ex" data-q="把这周的截图按日期整理到 ~/图片/周报，文件夹名用日期"><b data-i18n="u1da1af1320">整理文件</b>把这周的截图按日期整理到 ~/图片/周报</button>
+          <button class="help-ex" data-q="把 ~/桌面/报告.docx 里的『旧版』全部改成『修订版』，别动其他内容"><b data-i18n="udbfc5a8f23">改文档</b>把桌面上的报告里所有『旧版』改成『修订版』</button>
+          <button class="help-ex" data-q="看一下我现在屏幕上的窗口，把报错的那段文字读出来"><b data-i18n="u12615c6c41">看屏幕</b>看一下我屏幕上那个报错写了什么</button>
+          <button class="help-ex" data-q="查一下 Ubuntu 26.04 的默认内核版本，给出出处链接"><b data-i18n="ub9612b390f">查资料</b>查一下 Ubuntu 26.04 的默认内核版本，给出处</button>
+          <button class="help-ex" data-q="帮我写个脚本，把当前目录下所有 png 压成宽度 1200 的 jpg"><b data-i18n="u2f70e3fc57">写脚本</b>帮我写个脚本，把当前目录的 png 压成 1200 宽的 jpg</button>
+          <button class="help-ex" data-q="把下面这段话翻译成英文并润色，保持正式语气："><b data-i18n="u216fee35d0">翻译润色</b>把这段话翻译成英文并润色，保持正式语气</button>
         </div>
       </div>
 
 
       <div class="help-sec">
-        <div class="help-sec-title">深度回答：知识、图片、整份文档</div>
+        <div class="help-sec-title" data-i18n="ud4456af1dc">深度回答：知识、图片、整份文档</div>
         <div class="help-tip">
-          纯知识、行业动态、图片理解、文档问答会自动走内置<b>深度回答（BetterChat）</b>，
+          纯知识、行业动态、图片理解、文档问答会自动走内置<b data-i18n="u5c2a26d594">深度回答（BetterChat）</b>，
           由它联网查证并整理，而不是凭记忆硬答。上传或直接给路径都行，支持
-          <b>txt / md / docx / pptx / xlsx / pdf</b>，以及 <b>.c / .h / .py / .js / .json</b> 等通用文本，也可以直接给<b>文件夹</b>。
+          <b>txt / md / docx / pptx / xlsx / pdf</b>，以及 <b>.c / .h / .py / .js / .json</b> 等通用文本，也可以直接给<b data-i18n="u46ecac2910">文件夹</b>。
         </div>
         <div class="help-examples">
-          <button class="help-ex" data-q="深度分析 ~/项目资料 这个文件夹里的内容，告诉我目标、风险和结论"><b>整文件夹</b>深度分析 ~/项目资料，告诉我目标、风险和结论</button>
-          <button class="help-ex" data-q="对比 ~/文档/方案.pdf 和 ~/文档/汇报.pptx，列出不一致的地方"><b>多文档对比</b>对比这份 PDF 和 PPT，列出不一致的地方</button>
-          <button class="help-ex" data-q="搜一下近期 AI Agent 的行业动态，给出关键来源"><b>行业动态</b>搜一下近期 AI Agent 的行业动态，给出关键来源</button>
-          <button class="help-ex" data-q="看看这张截图里是什么软件，把界面上的报错解释一下"><b>看图理解</b>看看这张截图里是什么软件，报错是什么意思</button>
+          <button class="help-ex" data-q="深度分析 ~/项目资料 这个文件夹里的内容，告诉我目标、风险和结论"><b data-i18n="ud845832566">整文件夹</b>深度分析 ~/项目资料，告诉我目标、风险和结论</button>
+          <button class="help-ex" data-q="对比 ~/文档/方案.pdf 和 ~/文档/汇报.pptx，列出不一致的地方"><b data-i18n="uf8f25a6afb">多文档对比</b>对比这份 PDF 和 PPT，列出不一致的地方</button>
+          <button class="help-ex" data-q="搜一下近期 AI Agent 的行业动态，给出关键来源"><b data-i18n="u2862751fc6">行业动态</b>搜一下近期 AI Agent 的行业动态，给出关键来源</button>
+          <button class="help-ex" data-q="看看这张截图里是什么软件，把界面上的报错解释一下"><b data-i18n="u926235dde9">看图理解</b>看看这张截图里是什么软件，报错是什么意思</button>
         </div>
-        <div class="help-tip" style="margin-top:8px;">
+        <div class="help-tip" style="margin-top:8px;" data-i18n="ud8728cd51f">
           说「深度分析 / 深入分析 / 详细分析 / 全面分析 / 认真研究」时，会自动开启深度思考。
           写代码时查 API、报错、技术文档则直接查，不必绕深度回答。
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">语音通话（对话模式）</div>
+        <div class="help-sec-title" data-i18n="u83453ae7b1">语音通话（对话模式）</div>
         <div class="help-tip">
-          切到<b>对话</b>模式后，输入框右侧会出现电话图标。点一下开始说话，再点一次结束：
+          切到<b data-i18n="u00d4cbafea">对话</b>模式后，输入框右侧会出现电话图标。点一下开始说话，再点一次结束：
           语音会自动识别成文字发送，回答生成后用 DeepSeek 语音合成朗读出来。
           需要配置 DeepSeek API Key。
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">回答后的「下一步」可以直接点</div>
+        <div class="help-sec-title" data-i18n="uf4f9c0a2cb">回答后的「下一步」可以直接点</div>
         <div class="help-tip">
-          回答结束出现 <b>下一步</b> 时，后面每个按钮都是一条完整指令：
-          <b>点一下就发送</b>，不用再打字。按钮只是建议，不会自动执行；
+          回答结束出现 <b data-i18n="uea0ef2ae72">下一步</b> 时，后面每个按钮都是一条完整指令：
+          <b data-i18n="u22e372ef20">点一下就发送</b>，不用再打字。按钮只是建议，不会自动执行；
           不需要时忽略即可。
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">图表、对比表、分析页面</div>
+        <div class="help-sec-title" data-i18n="ucfd6845736">图表、对比表、分析页面</div>
         <div class="help-tip">
           要图表、分布、趋势或对比表时，它会直接生成可交互页面。每张可视化卡片都支持
-          <b>复制 HTML</b>、<b>下载 HTML</b> 和 <b>全屏</b>：
-          <div class="help-quote">「把这几个方案的差异做成一张对比表，标出推荐项」</div>
+          <b data-i18n="u67a6f14737">复制 HTML</b>、<b data-i18n="u5d58160ceb">下载 HTML</b> 和 <b data-i18n="u93c44f6b1b">全屏</b>：
+          <div class="help-quote" data-i18n="u535644cbf1">「把这几个方案的差异做成一张对比表，标出推荐项」</div>
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">不想用深度回答时</div>
+        <div class="help-sec-title" data-i18n="u6f0528162c">不想用深度回答时</div>
         <div class="help-tip">
-          设置 → 模型 → <b>深度回答（BetterChat）</b> 可以关闭。关闭后不再调用内置深度回答，
+          设置 → 模型 → <b data-i18n="u5c2a26d594">深度回答（BetterChat）</b> 可以关闭。关闭后不再调用内置深度回答，
           知识问题由主 agent 直接回答；需要时再打开即可。
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">说不清也没关系</div>
+        <div class="help-sec-title" data-i18n="u8acb087a10">说不清也没关系</div>
         <div class="help-tip">
-          不知道具体该做什么，就把<b>目标</b>和<b>顾虑</b>一起说出来，让它自己想步骤：
-          <div class="help-quote">「我想把每月的报销单汇总成一个表，但别动原始数据，也别改我桌面上的东西」</div>
+          不知道具体该做什么，就把<b data-i18n="u941f08313a">目标</b>和<b data-i18n="u9143739385">顾虑</b>一起说出来，让它自己想步骤：
+          <div class="help-quote" data-i18n="u71d2a8041f">「我想把每月的报销单汇总成一个表，但别动原始数据，也别改我桌面上的东西」</div>
           它会先把理解到的做法讲一遍，再动手。
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">三个最有用的说法</div>
+        <div class="help-sec-title" data-i18n="u3e821d6ebc">三个最有用的说法</div>
         <div class="help-tip">
-          <b>·「先别动，告诉我你打算怎么做」</b> —— 危险操作前让它先说方案。<br>
-          <b>·「做完把结果读回来给我看」</b> —— 让它自证，避免"应该成功了"。<br>
-          <b>·「记住：……」</b> —— 写进长期记忆，以后不用重复交代。
+          <b data-i18n="u30fa1188df">·「先别动，告诉我你打算怎么做」</b> —— 危险操作前让它先说方案。<br>
+          <b data-i18n="u47292a7a3e">·「做完把结果读回来给我看」</b> —— 让它自证，避免"应该成功了"。<br>
+          <b data-i18n="ubf1a15cf9e">·「记住：……」</b> —— 写进长期记忆，以后不用重复交代。
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">输入框旁边的按钮是捷径，不是必需</div>
+        <div class="help-sec-title" data-i18n="ueda1df16cf">输入框旁边的按钮是捷径，不是必需</div>
         <div class="help-tip">
           上传文件、截图提问、选一段文字加进输入框——都只是替你少打几个字。
-          这些事同样可以直接说：<span class="help-quote-inline">「看下 /tmp/a.log 最后 50 行」</span>、
-          <span class="help-quote-inline">「截图里这个按钮是干嘛的」</span>。
+          这些事同样可以直接说：<span class="help-quote-inline" data-i18n="u3869f7c253">「看下 /tmp/a.log 最后 50 行」</span>、
+          <span class="help-quote-inline" data-i18n="u9c8b5c9d95">「截图里这个按钮是干嘛的」</span>。
         </div>
       </div>
 
       <div class="help-sec">
-        <div class="help-sec-title">它做不到的时候会直说</div>
-        <div class="help-tip">
+        <div class="help-sec-title" data-i18n="u96b33c0905">它做不到的时候会直说</div>
+        <div class="help-tip" data-i18n="ubfcaa0204d">
           缺依赖、没权限、接口报错，它会把原因贴出来而不是假装完成。
           常见的接口问题（Key 没填、余额不足）会在这里上方出现一条提示，点一下就带你去处理。
         </div>
@@ -670,8 +728,8 @@
 
     </div>
     <div class="modal-foot">
-      <span class="muted" style="font-size:12px;">按 Esc 关闭</span>
-      <button class="chip primary" id="helpOk">知道了</button>
+      <span class="muted" style="font-size:12px;" data-i18n="ub3b07525ec">按 Esc 关闭</span>
+      <button class="chip primary" id="helpOk" data-i18n="ucb63c62e50">知道了</button>
     </div>
   </div>
 </div>
@@ -683,10 +741,10 @@
   <div class="modal">
     <div class="modal-head"><svg class="icon"><use href="#i-swap"/></svg>切换 aim 会话<span class="spacer"></span><button class="chip" id="convClose"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="modal-body">
-      <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">选中后，后续发送将 <b>继续该会话</b>；也可以从历史记录里直接点。</div>
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">选中后，后续发送将 <b data-i18n="uaf49d349ea">继续该会话</b>；也可以从历史记录里直接点。</div>
       <div id="convList" style="display:flex;flex-direction:column;gap:4px;max-height:320px;overflow-y:auto;"></div>
     </div>
-    <div class="modal-foot"><button class="btn" id="convCancel">取消</button></div>
+    <div class="modal-foot"><button class="btn" id="convCancel" data-i18n="u4d0b4688c7">取消</button></div>
   </div>
 </div>
 
@@ -702,26 +760,26 @@
     <div class="modal-body">
       <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">
         AI 会根据你的活动日志（窗口/文件操作）持续了解你，自动维护记忆：
-        <b>用户习惯 · 职业 · 常用软件</b>。
+        <b data-i18n="u8ac25589e3">用户习惯 · 职业 · 常用软件</b>。
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;">
-        <span style="color:var(--text-2);flex:0 0 auto;">自动循环更新</span>
+        <span style="color:var(--text-2);flex:0 0 auto;" data-i18n="uc60f8b2fea">自动循环更新</span>
         <div class="seg" id="memIntervalSeg" style="flex:1;">
-          <button class="chip small seg-item" data-iv="off">关</button>
-          <button class="chip small seg-item" data-iv="daily">每天</button>
-          <button class="chip small seg-item" data-iv="weekly">每周</button>
-          <button class="chip small seg-item" data-iv="monthly">每月</button>
-          <button class="chip small seg-item" data-iv="quarterly">每季</button>
+          <button class="chip small seg-item" data-iv="off" data-i18n="ua3332f1c94">关</button>
+          <button class="chip small seg-item" data-iv="daily" data-i18n="u5e4715ffc0">每天</button>
+          <button class="chip small seg-item" data-iv="weekly" data-i18n="ua93b55d8bf">每周</button>
+          <button class="chip small seg-item" data-iv="monthly" data-i18n="u24aedc3608">每月</button>
+          <button class="chip small seg-item" data-iv="quarterly" data-i18n="ude4c330390">每季</button>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;">
         <span style="color:var(--text-2);flex:0 0 auto;"><svg class="icon"><use href="#i-radio"/></svg>附加上下文时长</span>
         <div class="seg" id="ctxMinSeg" style="flex:1;">
-          <button class="chip small seg-item" data-min="5">5分钟</button>
-          <button class="chip small seg-item" data-min="10">10分钟</button>
-          <button class="chip small seg-item" data-min="30">30分钟</button>
-          <button class="chip small seg-item" data-min="60">1小时</button>
-          <button class="chip small seg-item" data-min="1440">当天</button>
+          <button class="chip small seg-item" data-min="5" data-i18n="u0e521bbcfd">5分钟</button>
+          <button class="chip small seg-item" data-min="10" data-i18n="ub82d31194e">10分钟</button>
+          <button class="chip small seg-item" data-min="30" data-i18n="uc9e72455c7">30分钟</button>
+          <button class="chip small seg-item" data-min="60" data-i18n="u3a9a579a96">1小时</button>
+          <button class="chip small seg-item" data-min="1440" data-i18n="u972ed20ad7">当天</button>
         </div>
       </div>
       <div style="margin-bottom:8px;">
@@ -746,26 +804,26 @@
     <div class="modal-body">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
         <button class="chip primary" id="schedAddBtn"><svg class="icon"><use href="#i-plus"/></svg>新增日程</button>
-        <span class="muted" id="schedHint">在「日程」对话里让 AI 安排当天任务，或在此手动添加。触发后 AI 自动执行。</span>
+        <span class="muted" id="schedHint" data-i18n="ufd2f6b7239">在「日程」对话里让 AI 安排当天任务，或在此手动添加。触发后 AI 自动执行。</span>
       </div>
       <div id="schedForm" class="hidden" style="border:1px solid rgba(128,128,128,.2);padding:8px;margin-bottom:8px;border-radius:6px;">
-        <input id="schedTitle" placeholder="任务名" style="width:100%;margin-bottom:4px;padding:4px;box-sizing:border-box;">
-        <textarea id="schedTask" placeholder="给AI执行的任务描述…" rows="2" style="width:100%;margin-bottom:4px;padding:4px;box-sizing:border-box;"></textarea>
+        <input id="schedTitle" placeholder="任务名" style="width:100%;margin-bottom:4px;padding:4px;box-sizing:border-box;" data-i18n-ph="uc8d6eeaa4c">
+        <textarea id="schedTask" placeholder="给AI执行的任务描述…" rows="2" style="width:100%;margin-bottom:4px;padding:4px;box-sizing:border-box;" data-i18n-ph="u0d00dcd29d"></textarea>
         <select id="schedType" style="width:100%;margin-bottom:4px;padding:4px;">
-          <option value="time">时间触发 (每天 HH:MM)</option>
-          <option value="interval">周期触发 (每隔多久)</option>
-          <option value="cron">Cron 表达式</option>
-          <option value="event">事件触发 (打开应用)</option>
-          <option value="proc">进程结束 (等它跑完)</option>
-          <option value="script">检测脚本 (退出码 0 触发)</option>
-          <option value="boot">开机后 (系统开机 N 秒)</option>
-          <option value="startup">启动后 (Aaim 启动 N 秒)</option>
+          <option value="time" data-i18n="u6f45f58728">时间触发 (每天 HH:MM)</option>
+          <option value="interval" data-i18n="u9c8f8d20c4">周期触发 (每隔多久)</option>
+          <option value="cron" data-i18n="u6859f82ab2">Cron 表达式</option>
+          <option value="event" data-i18n="u232694b2e3">事件触发 (打开应用)</option>
+          <option value="proc" data-i18n="u7d0912e6d7">进程结束 (等它跑完)</option>
+          <option value="script" data-i18n="u40056f3ee1">检测脚本 (退出码 0 触发)</option>
+          <option value="boot" data-i18n="ud25d125888">开机后 (系统开机 N 秒)</option>
+          <option value="startup" data-i18n="u78ab637608">启动后 (Aaim 启动 N 秒)</option>
         </select>
         <input id="schedWhen" placeholder="14:00 / 10m / ffmpeg / ls *.mp4 / 120" style="width:100%;margin-bottom:6px;padding:4px;box-sizing:border-box;">
-        <div class="muted" id="schedWhenHint" style="font-size:11px;margin-bottom:6px;line-height:1.5;">每天这个时刻触发一次。</div>
+        <div class="muted" id="schedWhenHint" style="font-size:11px;margin-bottom:6px;line-height:1.5;" data-i18n="u91c30ea364">每天这个时刻触发一次。</div>
         <div style="display:flex;gap:6px;justify-content:flex-end;">
-          <button class="chip" id="schedCancel">取消</button>
-          <button class="chip primary" id="schedSave">保存</button>
+          <button class="chip" id="schedCancel" data-i18n="u4d0b4688c7">取消</button>
+          <button class="chip primary" id="schedSave" data-i18n="ufadf24dbc5">保存</button>
         </div>
       </div>
       <div id="schedList" style="display:flex;flex-direction:column;gap:4px;max-height:320px;overflow-y:auto;font-size:12px;"></div>
@@ -782,8 +840,8 @@
       <button class="chip" id="searchClose"><svg class="icon"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
-      <input id="searchInput" class="search-in" placeholder="输入关键词，搜索所有历史对话中的消息…" autocomplete="off">
-      <div id="searchResults" class="sr-list"><div class="empty">输入关键词开始搜索</div></div>
+      <input id="searchInput" class="search-in" placeholder="输入关键词，搜索所有历史对话中的消息…" autocomplete="off" data-i18n-ph="u753eb3d87b">
+      <div id="searchResults" class="sr-list"><div class="empty" data-i18n="uea13f4165e">输入关键词开始搜索</div></div>
     </div>
   </div>
 </div>
@@ -794,25 +852,39 @@
     <div class="modal-head">
       <svg class="icon"><use href="#i-star"/></svg>我的收藏
       <span class="spacer"></span>
-      <button class="chip" id="favRefresh" title="刷新"><svg class="icon"><use href="#i-refresh"/></svg></button>
+      <button class="chip" id="favRefresh" title="刷新" data-i18n-title="u38108eaa1d"><svg class="icon"><use href="#i-refresh"/></svg></button>
       <button class="chip" id="favClose"><svg class="icon"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
-      <div id="favList" class="fav-list"><div class="empty">暂无收藏</div></div>
+      <div id="favList" class="fav-list"><div class="empty" data-i18n="u8a99d5db9e">暂无收藏</div></div>
     </div>
     <div class="modal-foot">
       <span id="favMsg" class="muted"></span>
       <span class="spacer"></span>
-      <button class="chip" id="favCopyAll">复制全部</button>
-      <button class="chip danger" id="favClear">清空</button>
+      <button class="chip" id="favCopyAll" data-i18n="u55f59bc2f0">复制全部</button>
+      <button class="chip danger" id="favClear" data-i18n="u84fcd70d42">清空</button>
     </div>
   </div>
 </div>
 
     <div id="pluginMounts"></div>
 
+    <div class="modal-back hidden" id="unlimitedModal">
+      <div class="modal">
+        <div class="modal-head"><span class="modal-title" data-i18n="unlimited.title">无限模式</span><span class="spacer"></span><button class="chip" id="unlimitedClose"><svg class="icon"><use href="#i-x"/></svg></button></div>
+        <div class="modal-body">
+          <h3 class="settings-section-title" data-i18n="unlimited.disclaimerTitle">责任声明</h3>
+          <p style="line-height:1.75;white-space:pre-wrap;margin:8px 0;" data-i18n="unlimited.disclaimer">无限模式将放宽常规安全拦截与操作确认：Agent 会服从你的一切请求并直接执行，包括高风险的系统操作。由此产生的一切后果（数据丢失、系统损坏、账号或合规风险等）由你自行承担。请确保已备份重要数据，并仅在你能承担责任的范围内使用。点击下方按钮即表示你已阅读并同意本声明。</p>
+        </div>
+        <div class="modal-foot">
+          <button class="chip" id="unlimitedCancel" data-i18n="unlimited.cancel">取消</button>
+          <button class="chip primary" id="unlimitedAgree" data-i18n="unlimited.agree">我已阅读并同意责任声明</button>
+        </div>
+      </div>
+    </div>
     <script src="katex.min.js"></script>
-    <script src="app.js?v=20261222a"></script>
+    <script src="i18n.js?v=20270101a"></script>
+    <script src="app.js?v=20270101a"></script>
     <script src="android-ui.js?v=20261119e"></script>
     <script src="onboarding.js"></script>
 </body>

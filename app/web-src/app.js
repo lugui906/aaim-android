@@ -259,7 +259,20 @@ function visualDoc(raw) {
     return raw + script;
 }
 
+// i18n.js 加载失败兜底
+if (typeof window.t !== "function") window.t = function (k) { var d = window.AAIM_I18N && window.AAIM_I18N.zh; return (d && d[k]) || k; };
+function stripTaskMarkers(s) {
+    return String(s == null ? "" : s)
+        .replace(/^[ \t]*A+IM[-_ ]?TASK[-_ ]?(?:DONE|PENDING|DOWN|UP)\b[^\n]*(?:\r?\n)?/gim, "")
+        .replace(/(?:^|\n)[ \t]*AIM_TASK_(?:DONE|PENDING)[ \t]*$/gim, "");
+}
+function stripImageFileNotes(s) {
+    var IMG = '(?:png|jpe?g|webp|gif|bmp)';
+    var re = new RegExp('(?:^|\\n)[ \\t]*[^\\n（）()]+[（(]\\s*(\\/[^\\n（）()]+\\.' + IMG + ')\\s*[）)]', 'gi');
+    return String(s == null ? '' : s).replace(re, function (m, p) { return '\n' + p; }).replace(/^\n+/, '');
+}
 function renderMarkdown(text) {
+    text = stripTaskMarkers(text);
     const math = [];
     const src = extractMath(String(text).replace(/\r/g, "").replace(/^\n+/, ""), math);
     const lines = src.split("\n");
@@ -467,7 +480,8 @@ function msgEl(role, content, skipBody = false) {
     const body = document.createElement("div");
     body.className = "body";
     if (!skipBody) {
-        body.innerHTML = renderMarkdown(content);
+        const shown = role === "user" ? stripImageFileNotes(content) : content;
+        body.innerHTML = renderMarkdown(shown);
         linkifyImages(body);
     }
     if (thinking) el.append(who, thinking, body);
@@ -1766,7 +1780,7 @@ function renderStream(el, segs, usage, done, opts) {
 }
 
 function updateMsg(el, raw, done = false) {
-    el.dataset.raw = raw;
+    el.dataset.raw = stripTaskMarkers(raw);
     const body = el.querySelector(".body");
     if (body) {
         body.innerHTML = renderMarkdown(raw);
@@ -2224,7 +2238,8 @@ function renderFileChips() {
         const n = document.createElement("span");
         n.className = "n"; n.textContent = f.name;
         const nm = f.path || f.name || "";
-        if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(nm)) {
+        const isImg = /\.(png|jpe?g|webp|gif|bmp)$/i.test(nm);
+        if (isImg) {
             const im = document.createElement("img");
             im.className = "chip-thumb";
             im.alt = "";
@@ -2247,7 +2262,8 @@ function renderFileChips() {
             attachedFiles.splice(i, 1);
             renderFileChips();
         });
-        c.append(n, x);
+        if (isImg) { c.title = f.name || "图片"; c.append(x); }
+        else c.append(n, x);
         fileChips.appendChild(c);
     });
     fileBar.classList.toggle("hidden", attachedFiles.length === 0);
@@ -3994,6 +4010,7 @@ function openSettings(tab) {
     applyTheme(themeMode());
     applyAnswerFont(answerFont());
     applyBetterChat();
+    try { bindAndroidNewUi(); renderUnlimitedBadge(); fillFeatureModels(); fillToolApi(); } catch (e) { }
     applyTtsEngine();
     applyLab();
     applyStepOpen();
@@ -5033,12 +5050,99 @@ async function checkForUpdate() {
     setTimeout(checkForUpdate, 2500);
 })();
 
+/* ================= Android 新增：语言 / 无限模式 / 功能模型 / 工具 API ================= */
+function renderUnlimitedBadge() {
+    const on = !!(config && config.unlimited_mode);
+    const b = document.getElementById("unlimitedBadge"); if (b) b.classList.toggle("hidden", !on);
+    const sw = document.getElementById("unlimitedModeSeg"); if (sw) sw.checked = on;
+}
+function fillFeatureModels() {
+    const fm = (config && config.feature_models) || {};
+    const follow = ((typeof t === "function" ? t("feat.follow") : "") || "跟随主模型") + " (" + (config.model || config.aim_model || "") + ")";
+    document.querySelectorAll(".feature-model-input").forEach(inp => {
+        inp.value = fm[inp.dataset.feature || ""] || "";
+        inp.placeholder = follow;
+    });
+}
+function fillToolApi() {
+    const m = document.getElementById("webModeSel"); if (m) m.value = config.web_mode || "device";
+    const st = document.getElementById("webApiStyleSel"); if (st) st.value = config.web_api_style || "deepseek";
+    const b = document.getElementById("webApiBaseInput"); if (b && document.activeElement !== b) b.value = config.web_api_base || "";
+    const k = document.getElementById("webApiKeyInput");
+    if (k) { k.value = ""; k.placeholder = config.web_api_key_set ? "已设置工具 API Key（留空保持不变）" : "工具 API Key（留空=沿用模型 Key）"; }
+    const state = document.getElementById("toolApiState");
+    if (state) state.textContent = config.web_api_key_set ? "Key：已单独设置" : "Key：沿用模型 Key";
+}
+function bindAndroidNewUi() {
+    const lang = document.getElementById("uiLang");
+    if (lang) {
+        lang.value = (typeof uiLang === "function") ? uiLang() : (config.ui_lang || "zh");
+        lang.onchange = () => {
+            config.ui_lang = lang.value;
+            api("/api/config", { method: "POST", body: JSON.stringify({ ui_lang: lang.value }) }).catch(() => { });
+            try { applyI18n(); } catch (e) { }
+            try { fillFeatureModels(); fillToolApi(); } catch (e) { }
+        };
+    }
+    const seg = document.getElementById("unlimitedModeSeg");
+    if (seg) seg.onchange = async () => {
+        if (seg.checked) { seg.checked = false; openModal("unlimitedModal"); return; }
+        try {
+            await api("/api/unlimited/consent", { method: "POST", body: JSON.stringify({ agree: false }) });
+            config.unlimited_mode = false; renderUnlimitedBadge(); toast("已关闭无限模式");
+        } catch (e) { seg.checked = true; }
+    };
+    const closeU = () => { try { closeModal("unlimitedModal"); } catch (e) { } renderUnlimitedBadge(); };
+    const uc = document.getElementById("unlimitedCancel"); if (uc) uc.onclick = closeU;
+    const ux = document.getElementById("unlimitedClose"); if (ux) ux.onclick = closeU;
+    const ua = document.getElementById("unlimitedAgree"); if (ua) ua.onclick = async () => {
+        try {
+            const d = await api("/api/unlimited/consent", { method: "POST", body: JSON.stringify({ agree: true }) });
+            if (d && d.ok === false) { toast(d.error || "开启失败"); return; }
+            config.unlimited_mode = true; closeU(); toast("无限模式已开启（已同意责任声明）");
+        } catch (e) { toast("开启失败"); }
+    };
+    const fs = document.getElementById("featureModelsSave"); if (fs) fs.onclick = async () => {
+        const fm = {};
+        document.querySelectorAll(".feature-model-input").forEach(inp => {
+            const v = String(inp.value || "").trim(); if (v) fm[inp.dataset.feature || ""] = v;
+        });
+        try {
+            await api("/api/config", { method: "POST", body: JSON.stringify({ feature_models: fm }) });
+            try { config = Object.assign(config, await api("/api/config")); } catch (e) { }
+            fillFeatureModels(); toast("功能模型已保存");
+        } catch (e) { toast("保存失败"); }
+    };
+    const ts = document.getElementById("toolApiSave"); if (ts) ts.onclick = async () => {
+        const body = {
+            web_mode: (document.getElementById("webModeSel") || {}).value || "device",
+            web_api_style: (document.getElementById("webApiStyleSel") || {}).value || "deepseek",
+            web_api_base: ((document.getElementById("webApiBaseInput") || {}).value || "").trim(),
+        };
+        const kv = ((document.getElementById("webApiKeyInput") || {}).value || "").trim();
+        if (kv) body.web_api_key = kv;
+        try {
+            await api("/api/config", { method: "POST", body: JSON.stringify(body) });
+            try { config = Object.assign(config, await api("/api/config")); } catch (e) { }
+            fillToolApi(); toast("工具 API 已保存");
+        } catch (e) { toast("保存失败"); }
+    };
+    const tc = document.getElementById("toolApiKeyClear"); if (tc) tc.onclick = async () => {
+        try {
+            await api("/api/config", { method: "POST", body: JSON.stringify({ web_api_key: "" }) });
+            try { config = Object.assign(config, await api("/api/config")); } catch (e) { }
+            fillToolApi(); toast("已清除工具 API Key");
+        } catch (e) { }
+    };
+}
 /* ================= 初始化 ================= */
 (async function init() {
     try { fetch("/api/ui/hello", { method: "POST" }).catch(() => { }); } catch (e) { }
     try {
         config = Object.assign(config, await api("/api/config"));
     } catch (e) { }
+    try { applyI18n(); } catch (e) { }
+    try { bindAndroidNewUi(); renderUnlimitedBadge(); fillFeatureModels(); fillToolApi(); } catch (e) { }
     if (!config.engine) config.engine = "chat";
     // 半屏 / 窄窗口启动时侧栏默认收起，避免抽屉直接盖住正文。
     if (window.innerWidth <= 760) config.sidebar_open = false;

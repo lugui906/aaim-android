@@ -76,7 +76,7 @@ abstract class SyncWebAssets : DefaultTask() {
         for (name in listOf(
             "aaim.png", "aaim-192.png", "aaim-256.png", "aaim-512.png",
             "manifest.webmanifest", "onboarding.css", "onboarding.js",
-            "katex.min.js", "katex.min.css",
+            "katex.min.js", "katex.min.css", "i18n.js",
         )) {
             val f = src.resolve(name)
             if (f.isFile) f.copyTo(out.resolve(name), overwrite = true)
