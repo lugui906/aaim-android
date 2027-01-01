@@ -1,5 +1,10 @@
 # Aaim Android 更新日志
 
+## 1.1.03
+
+- **余额不足时非 DeepSeek 接口仍继续发送**：非 DeepSeek 中转站返回额度 / 余额不足时自动再发送一次，避免中转站误报拦截；余额停止线仅对 DeepSeek 官方接口生效，设置页已注明。
+
+
 ## 1.1.02
 
 - **修复中转站 `/v1/chat/completions` 拒绝 `reasoning_effort` + tools**：按接口提示自动切换到 `/v1/responses` 流式接口重试，保留工具与推理能力；与桌面 1.4.91 同步。

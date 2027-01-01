@@ -665,6 +665,7 @@ class AgentRuntime(
             var streamedThinking = ""
             var thinkingStreamed = false
             var netRetries = 0
+            var quotaRetries = 0
             var htmlBaseFixTried = false
             var outcome: StreamOutcome? = null
             while (outcome == null) {
@@ -676,6 +677,7 @@ class AgentRuntime(
                             if (stoppedFlag.get()) throw t
                             // HTML / /v1/responses 模式 / reasoning_effort+tools 冲突不要再同步兜底重复报错。
                             if (isHtmlResponseError(t) || isReasoningEffortToolsError(t) ||
+                                isQuotaInsufficientError(t) ||
                                 responsesModels.contains(responsesKey(modelFor("main"))) || isRetryableModelError(t)) throw t
                             // Not every OpenAI-compatible endpoint supports stream=true.
                             Log.w(TAG, "stream failed, retrying without streaming", t)
@@ -718,6 +720,12 @@ class AgentRuntime(
                                 "（例如 https://4sapi.org/v1），或中转站返回了登录/错误页、风控拦截。",
                             t,
                         )
+                    }
+                    if (isQuotaInsufficientError(t) && !isOfficialDeepSeek(baseUrl) && quotaRetries < 1) {
+                        quotaRetries++
+                        emit("\n> 中转接口提示额度不足，非 DeepSeek 接口按设置仍继续发送一次，以防中转站误报…\n")
+                        delay(1_500)
+                        continue
                     }
                     if (isRetryableModelError(t) && netRetries < 6) {
                         netRetries++
@@ -1195,6 +1203,21 @@ private val TASK_MARKER_CONTRACT =
         "当你完成用户本轮请求时，在最终回复最后单独一行输出：AIM_TASK_DONE\n" +
         "若任务被中断、需要确认或还有后续步骤，在最后单独一行输出：AIM_TASK_PENDING: <进度与下一步>。\n" +
         "只放在最终正文最后一行，不要写在思考或工具参数里。"
+
+/** 接口返回的额度 / 余额不足提示。 */
+private fun isQuotaInsufficientError(t: Throwable): Boolean {
+    var c: Throwable? = t
+    var depth = 0
+    while (c != null && depth++ < 8) {
+        val m = (c.message ?: "").lowercase()
+        if (listOf("insufficient", "quota", "balance", "余额", "额度").any { m.contains(it) }) return true
+        c = c.cause
+    }
+    return false
+}
+
+private fun isOfficialDeepSeek(base: String): Boolean =
+    base.contains("api.deepseek.com", true) || base.lowercase().contains("deepseek")
 
 /** 中转站拒绝 reasoning_effort + tools 同传（提示改用 /v1/responses）。 */
 private fun isReasoningEffortToolsError(t: Throwable): Boolean {
