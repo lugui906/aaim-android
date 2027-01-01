@@ -84,6 +84,10 @@ class AgentRuntime(
     /** 某些中转站 /v1/chat/completions 拒绝 reasoning_effort + tools，自动改用 /v1/responses。 */
     private val responsesModels = java.util.Collections.synchronizedSet(HashSet<String>())
     private fun responsesKey(model: String): String = baseUrl.trim().trimEnd('/') + "|" + model.lowercase()
+    private fun useResponses(model: String): Boolean =
+        responsesModels.contains(responsesKey(model)) ||
+            (baseUrl.contains("4sapi.org", true) &&
+                Regex("gpt-6|gpt-5|(^|[/:])o[1345](-|$)", RegexOption.IGNORE_CASE).containsMatchIn(model))
     fun clearResponsesFallback() { responsesModels.clear() }
 
     /**
@@ -257,14 +261,16 @@ class AgentRuntime(
      */
     private fun buildStreamingModel(voice: Boolean = false, feature: String = "main"): StreamingChatModel? = runCatching {
         val model = modelFor(feature)
-        if (responsesModels.contains(responsesKey(model))) {
+        if (useResponses(model)) {
             val r = dev.langchain4j.model.openai.OpenAiResponsesStreamingChatModel.builder()
                 .baseUrl(baseUrl.trim().trimEnd('/'))
                 .apiKey(apiKey)
                 .modelName(model)
                 .maxOutputTokens(maxTokens.coerceIn(16, 128_000))
-            val eff = if (voice) "low" else thinkLevel
-            if (eff != "off") runCatching { r.reasoningEffort(eff) }
+            val eff = if (voice) "low" else (thinkLevel.takeIf {
+                it in setOf("low", "medium", "high", "xhigh", "max")
+            } ?: "low")
+            runCatching { r.reasoningEffort(eff) }
             return@runCatching r.build()
         }
         val b = OpenAiStreamingChatModel.builder()
@@ -678,7 +684,7 @@ class AgentRuntime(
                             // HTML / /v1/responses 模式 / reasoning_effort+tools 冲突不要再同步兜底重复报错。
                             if (isHtmlResponseError(t) || isReasoningEffortToolsError(t) ||
                                 isQuotaInsufficientError(t) ||
-                                responsesModels.contains(responsesKey(modelFor("main"))) || isRetryableModelError(t)) throw t
+                                useResponses(modelFor("main")) || isRetryableModelError(t)) throw t
                             // Not every OpenAI-compatible endpoint supports stream=true.
                             Log.w(TAG, "stream failed, retrying without streaming", t)
                             RequestLog.log(req, "", modelName, "sync-fallback")

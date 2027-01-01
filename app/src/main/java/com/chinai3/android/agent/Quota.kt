@@ -30,6 +30,10 @@ object Quota {
         val base = baseUrl.trim().trimEnd('/')
         if (apiKey.isBlank()) return Result(false, "", "还没有配置 API Key")
         if (base.isBlank()) return Result(false, "", "还没有配置接口地址")
+        if (base.contains("4sapi.org", true)) {
+            return Result(false, "4sapi",
+                "4sAPI 中转站不提供统一余额查询接口，请以中转站后台为准；非 DeepSeek 接口不启用余额停止线，请求照常发送。")
+        }
         val lower = (base + " " + model).lowercase()
         val provider = when {
             lower.contains("deepseek") -> "deepseek"
