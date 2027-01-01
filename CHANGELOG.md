@@ -1,5 +1,10 @@
 # Aaim Android 更新日志
 
+## 1.1.00
+
+- 同步全平台裁字标后的新版 Web 图标（favicon / PWA）；Android 启动器图标仍保持蓝色渐变版（Android 无系统任务栏，桌面端支持两版实时切换）。
+
+
 ## 1.0.99
 
 - **启用新图标**：统一替换为 `/home/l/aaim-icons/aaim.svg` 生成的满幅圆角蓝色渐变 A + 箭头启动图标（mdpi / hdpi / xhdpi / xxhdpi / xxxhdpi），并同步更新 Web 图标资源。
