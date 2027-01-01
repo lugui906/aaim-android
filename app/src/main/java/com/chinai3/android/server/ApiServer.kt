@@ -728,6 +728,7 @@ class ApiServer(
             })
         }
         post("/api/config") {
+            agent.clearResponsesFallback()
             val o = call.safeObj()
             o.str("base_url")?.let { agent.baseUrl = it }
             o.str("model")?.let { agent.modelName = it }

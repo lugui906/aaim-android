@@ -81,6 +81,11 @@ class AgentRuntime(
 
     private val prefs = ctx.getSharedPreferences("chinai3", Context.MODE_PRIVATE)
 
+    /** 某些中转站 /v1/chat/completions 拒绝 reasoning_effort + tools，自动改用 /v1/responses。 */
+    private val responsesModels = java.util.Collections.synchronizedSet(HashSet<String>())
+    private fun responsesKey(model: String): String = baseUrl.trim().trimEnd('/') + "|" + model.lowercase()
+    fun clearResponsesFallback() { responsesModels.clear() }
+
     /**
      * No provider is baked in. Everything is user-configured and stored locally,
      * so the APK carries no vendor endpoint, model name or credential.
@@ -252,6 +257,16 @@ class AgentRuntime(
      */
     private fun buildStreamingModel(voice: Boolean = false, feature: String = "main"): StreamingChatModel? = runCatching {
         val model = modelFor(feature)
+        if (responsesModels.contains(responsesKey(model))) {
+            val r = dev.langchain4j.model.openai.OpenAiResponsesStreamingChatModel.builder()
+                .baseUrl(baseUrl.trim().trimEnd('/'))
+                .apiKey(apiKey)
+                .modelName(model)
+                .maxOutputTokens(maxTokens.coerceIn(16, 128_000))
+            val eff = if (voice) "low" else thinkLevel
+            if (eff != "off") runCatching { r.reasoningEffort(eff) }
+            return@runCatching r.build()
+        }
         val b = OpenAiStreamingChatModel.builder()
             .baseUrl(baseUrl)
             .apiKey(apiKey)
@@ -659,8 +674,9 @@ class AgentRuntime(
                             streamOnce(streamingModel, req, json, emit)
                         } catch (t: Throwable) {
                             if (stoppedFlag.get()) throw t
-                            // HTML (e.g. base_url 漏 /v1 命中中转站首页) 不要再做同步兜底重复报错。
-                            if (isHtmlResponseError(t) || isRetryableModelError(t)) throw t
+                            // HTML / /v1/responses 模式 / reasoning_effort+tools 冲突不要再同步兜底重复报错。
+                            if (isHtmlResponseError(t) || isReasoningEffortToolsError(t) ||
+                                responsesModels.contains(responsesKey(modelFor("main"))) || isRetryableModelError(t)) throw t
                             // Not every OpenAI-compatible endpoint supports stream=true.
                             Log.w(TAG, "stream failed, retrying without streaming", t)
                             RequestLog.log(req, "", modelName, "sync-fallback")
@@ -672,6 +688,19 @@ class AgentRuntime(
                     }
                 } catch (t: Throwable) {
                     if (stoppedFlag.get()) throw t
+                    if (isReasoningEffortToolsError(t)) {
+                        val key = responsesKey(modelFor("main"))
+                        if (responsesModels.add(key)) {
+                            model = withContext(Dispatchers.IO) { buildModel(voice) }
+                            streamingModel = withContext(Dispatchers.IO) { buildStreamingModel(voice) }
+                            emit("\n> 当前接口不支持 /v1/chat/completions 同时传 reasoning_effort 与工具，已按接口提示自动切换到 /v1/responses 重试…\n")
+                            continue
+                        }
+                        throw IllegalStateException(
+                            "当前接口 /v1/chat/completions 与 /v1/responses 均不支持该模型的 reasoning_effort 与工具；" +
+                                "请核对中转站配置或换用官方接口。", t,
+                        )
+                    }
                     if (isHtmlResponseError(t)) {
                         val base = baseUrl.trim().trimEnd('/')
                         if (!htmlBaseFixTried && !base.endsWith("/v1", true)) {
@@ -1166,6 +1195,21 @@ private val TASK_MARKER_CONTRACT =
         "当你完成用户本轮请求时，在最终回复最后单独一行输出：AIM_TASK_DONE\n" +
         "若任务被中断、需要确认或还有后续步骤，在最后单独一行输出：AIM_TASK_PENDING: <进度与下一步>。\n" +
         "只放在最终正文最后一行，不要写在思考或工具参数里。"
+
+/** 中转站拒绝 reasoning_effort + tools 同传（提示改用 /v1/responses）。 */
+private fun isReasoningEffortToolsError(t: Throwable): Boolean {
+    var c: Throwable? = t
+    var depth = 0
+    while (c != null && depth++ < 8) {
+        val m = (c.message ?: "").lowercase()
+        if (m.contains("function tools with reasoning_effort") ||
+            (m.contains("reasoning_effort") && m.contains("not supported") &&
+                (m.contains("/v1/responses") || m.contains("none")))
+        ) return true
+        c = c.cause
+    }
+    return false
+}
 
 /** 模型接口返回 HTML 页面而不是 JSON（Jackson 报 Unexpected character ('<')）。 */
 private fun isHtmlResponseError(t: Throwable): Boolean {
