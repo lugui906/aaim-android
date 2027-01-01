@@ -727,10 +727,10 @@ class AgentRuntime(
                             t,
                         )
                     }
-                    if (isQuotaInsufficientError(t) && !isOfficialDeepSeek(baseUrl) && quotaRetries < 1) {
+                    if (isQuotaInsufficientError(t) && !isOfficialDeepSeek(baseUrl) && quotaRetries < 5) {
                         quotaRetries++
-                        emit("\n> 中转接口提示额度不足，非 DeepSeek 接口按设置仍继续发送一次，以防中转站误报…\n")
-                        delay(1_500)
+                        emit("\n> 中转接口提示额度不足，非 DeepSeek 接口按设置继续重试（$quotaRetries/5），以防中转站误报或切换通道…\n")
+                        delay((quotaRetries * 1_000L).coerceAtMost(3_000L))
                         continue
                     }
                     if (isRetryableModelError(t) && netRetries < 6) {
