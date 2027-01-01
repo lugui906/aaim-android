@@ -1,5 +1,12 @@
 # Aaim Android 更新日志
 
+## 1.0.96
+
+- **修复余额查询等功能显示 404 not found**：补齐 Android 后端与桌面前端对齐的接口：`GET /api/quota`（DeepSeek / Moonshot / OpenRouter / OpenAI 余额与额度解析，查不到时返回可读说明）、`/api/autostart`（明确提示 Android 不支持开机自启）、`/api/logs`、`/api/logs/clear`、`/api/logs/client`、`/api/file`（聊天图片/截图本地文件读取）、`/api/pick-files`（自动回退文件选择上传）、`/api/shutdown`、`/api/ui/hello`、`/api/ui/bye`、`/api/window/minimize`、`/api/window/restore`。
+- **新版设置中心设计**：改为桌面同款的左侧分类导航 + 右侧单页布局（常用 / 模型 / 接口与密钥 / 外观 / 成本控制 / 插件 / 权限与设备），顶部搜索支持跨分类检索；「常用」提供界面语言与一键跳转卡片；手机竖屏下导航自动转为顶部横向滚动，全屏显示。
+- 修复每个功能模型分区标题的多语言 key 冲突（`feat.models`）。
+
+
 ## 1.0.95
 
 - **修复设置中心无法切换标签页**：Android 设置页恢复为适配本机 `#settingsTabs` + `setTabModel/Api/Look/Lab/Plugins` 面板的切换逻辑（此前同步进桌面版设置中心代码引用了不存在的 `SETTINGS_PAGES`/`#settingsContent`，点击标签页直接抛错）。设置搜索也改为在 Android 面板内生效。
