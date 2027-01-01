@@ -543,11 +543,11 @@ class AgentRuntime(
         }
         // 主模型如果自己决定调用 betterChat，也能拿到当前回合的图片。
         tools.setTurnImages(imgs)
-        val model = withContext(Dispatchers.IO) { buildModel(voice) }
+        var model = withContext(Dispatchers.IO) { buildModel(voice) }
         // Streaming gives the user the reasoning as it is generated instead of a
         // silent wait followed by one big 思考 box. Providers that cannot stream
         // (or reject the request) fall back to `model.chat()` below.
-        val streamingModel = withContext(Dispatchers.IO) { buildStreamingModel(voice) }
+        var streamingModel = withContext(Dispatchers.IO) { buildStreamingModel(voice) }
         // 安卓默认下发所有工具：不再按“Agent 模式”或服务商是否内置联网隐藏
         // webSearch / betterChat。只有用户明确在设置里关掉的能力才隐藏，
         // 这样工具列表默认是完整的，行为由提示词和用户设置约束。
@@ -650,6 +650,7 @@ class AgentRuntime(
             var streamedThinking = ""
             var thinkingStreamed = false
             var netRetries = 0
+            var htmlBaseFixTried = false
             var outcome: StreamOutcome? = null
             while (outcome == null) {
                 try {
@@ -658,8 +659,8 @@ class AgentRuntime(
                             streamOnce(streamingModel, req, json, emit)
                         } catch (t: Throwable) {
                             if (stoppedFlag.get()) throw t
-                            // Network errors go through the unified retry below.
-                            if (isRetryableModelError(t)) throw t
+                            // HTML (e.g. base_url 漏 /v1 命中中转站首页) 不要再做同步兜底重复报错。
+                            if (isHtmlResponseError(t) || isRetryableModelError(t)) throw t
                             // Not every OpenAI-compatible endpoint supports stream=true.
                             Log.w(TAG, "stream failed, retrying without streaming", t)
                             RequestLog.log(req, "", modelName, "sync-fallback")
@@ -671,6 +672,24 @@ class AgentRuntime(
                     }
                 } catch (t: Throwable) {
                     if (stoppedFlag.get()) throw t
+                    if (isHtmlResponseError(t)) {
+                        val base = baseUrl.trim().trimEnd('/')
+                        if (!htmlBaseFixTried && !base.endsWith("/v1", true)) {
+                            htmlBaseFixTried = true
+                            val fixed = "$base/v1"
+                            prefs.edit().putString("base_url", fixed).apply()
+                            model = withContext(Dispatchers.IO) { buildModel(voice) }
+                            streamingModel = withContext(Dispatchers.IO) { buildStreamingModel(voice) }
+                            emit("\n> 接口返回了 HTML 页面（通常是地址缺少 /v1），已自动修正为 $fixed 并重试…\n")
+                            continue
+                        }
+                        throw IllegalStateException(
+                            "接口返回了 HTML 页面而不是 JSON（当前接口地址：$baseUrl）。" +
+                                "请检查设置 → 接口与密钥：OpenAI 兼容接口通常需要以 /v1 结尾" +
+                                "（例如 https://4sapi.org/v1），或中转站返回了登录/错误页、风控拦截。",
+                            t,
+                        )
+                    }
                     if (isRetryableModelError(t) && netRetries < 6) {
                         netRetries++
                         val waitMs = (1_000L * (1L shl (netRetries - 1))).coerceAtMost(30_000L)
@@ -1147,6 +1166,21 @@ private val TASK_MARKER_CONTRACT =
         "当你完成用户本轮请求时，在最终回复最后单独一行输出：AIM_TASK_DONE\n" +
         "若任务被中断、需要确认或还有后续步骤，在最后单独一行输出：AIM_TASK_PENDING: <进度与下一步>。\n" +
         "只放在最终正文最后一行，不要写在思考或工具参数里。"
+
+/** 模型接口返回 HTML 页面而不是 JSON（Jackson 报 Unexpected character ('<')）。 */
+private fun isHtmlResponseError(t: Throwable): Boolean {
+    var c: Throwable? = t
+    var depth = 0
+    while (c != null && depth++ < 8) {
+        val n = c.javaClass.name.lowercase()
+        val m = (c.message ?: "").lowercase()
+        if (m.contains("unexpected character ('<'") || m.contains("<!doctype html") ||
+            m.contains("<html") || (n.contains("jsonparse") && m.contains("expected a valid value"))
+        ) return true
+        c = c.cause
+    }
+    return false
+}
 
 /** Network/timeouts/rate limits that are worth retrying with backoff. */
 private fun isRetryableModelError(t: Throwable): Boolean {
