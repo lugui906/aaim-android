@@ -4004,7 +4004,7 @@ function fmtLogLine(raw) {
 function openSettings(tab) {
     saveMsg.textContent = "";
     openModal("settingsModal");
-    setSettingsTab(tab || lastSettingsTab || "model");
+    setSettingsTab(tab || lastSettingsTab || "common");
     loadModels({ silent: true });
     applyBg();
     applyTheme(themeMode());
@@ -4019,33 +4019,46 @@ function openSettings(tab) {
     try { loadAutoStart(); } catch (e) { }
 }
 
-/** 设置里的分页：模型 / 接口与密钥 / 外观 / 应用。 */
-let lastSettingsTab = "model";
+/** 新版设置中心：左侧分类 → 右侧单页。 */
+let lastSettingsTab = "common";
+const SETTINGS_PAGES = {
+    common: ["setTabCommon"],
+    model: ["setTabModel"],
+    api: ["setTabApi"],
+    look: ["setTabLook"],
+    cost: ["setTabLab"],
+    plugins: ["setTabPlugins"],
+    android: ["setTabAndroid"],
+};
 const settingsSearch = document.getElementById("settingsSearch");
 
 function applySettingsSearch() {
-    const panels = Array.from(document.querySelectorAll("#settingsModal [id^=setTab]"))
-        .filter(el => el.id && el.id.startsWith("setTab") && el.id !== "settingsTabs");
+    const panels = Array.from(document.querySelectorAll("#settingsContent > *"))
+        .filter(el => el.id && el.id.startsWith("setTab"));
     let empty = document.getElementById("settingsSearchEmpty");
     if (!empty) {
         empty = document.createElement("div");
         empty.id = "settingsSearchEmpty";
         empty.className = "settings-search-empty hidden";
         empty.textContent = "没有找到匹配的设置";
-        const box = document.querySelector("#settingsModal .modal-body");
+        const box = document.getElementById("settingsContent");
         if (box) box.appendChild(empty);
     }
     const q = (settingsSearch ? settingsSearch.value : "").trim().toLowerCase();
-    const navItems = document.querySelectorAll("#settingsTabs .seg-item");
+    const navItems = document.querySelectorAll("#settingsNav .settings-nav-item");
     if (!q) {
-        navItems.forEach(b =>
-            b.classList.toggle("selected", b.dataset.tab === (lastSettingsTab || "model")));
-        const activeId = "setTab" + (lastSettingsTab || "model").charAt(0).toUpperCase() + (lastSettingsTab || "model").slice(1);
-        panels.forEach(el => el.classList.toggle("hidden", el.id !== activeId));
+        const tab = lastSettingsTab || "common";
+        navItems.forEach(b => {
+            const on = b.dataset.tab === tab;
+            b.classList.toggle("selected", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        const visible = new Set(SETTINGS_PAGES[tab] || SETTINGS_PAGES.common);
+        panels.forEach(el => el.classList.toggle("hidden", !visible.has(el.id)));
         empty.classList.add("hidden");
         return;
     }
-    navItems.forEach(b => b.classList.remove("selected"));
+    navItems.forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-selected", "false"); });
     let any = false;
     panels.forEach(el => {
         const hay = ((el.textContent || "") + " " + Array.from(el.querySelectorAll("input,select,textarea,button"))
@@ -4056,7 +4069,7 @@ function applySettingsSearch() {
         if (hit) any = true;
     });
     empty.classList.toggle("hidden", any);
-    const box = document.querySelector("#settingsModal .modal-body");
+    const box = document.getElementById("settingsContent");
     if (box) box.scrollTop = 0;
 }
 
@@ -4072,23 +4085,23 @@ if (settingsSearch) {
 }
 
 function setSettingsTab(tab) {
-    const valid = ["model", "api", "look", "lab", "plugins", "apps"];
-    if (!valid.includes(tab)) tab = "model";
+    if (!SETTINGS_PAGES[tab]) tab = "common";
     lastSettingsTab = tab;
     if (settingsSearch && settingsSearch.value) settingsSearch.value = "";
-    document.querySelectorAll("#settingsTabs .seg-item").forEach(b => {
+    document.querySelectorAll("#settingsNav .settings-nav-item").forEach(b => {
         const on = b.dataset.tab === tab;
         b.classList.toggle("selected", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
     });
-    document.querySelectorAll("#settingsModal [id^=setTab]").forEach(el => {
-        if (!el.id || !el.id.startsWith("setTab") || el.id === "settingsTabs") return;
-        el.classList.toggle("hidden", el.id !== "setTab" + tab.charAt(0).toUpperCase() + tab.slice(1));
+    const visible = new Set(SETTINGS_PAGES[tab]);
+    document.querySelectorAll("#settingsContent > *").forEach(el => {
+        if (!el.id || !el.id.startsWith("setTab")) return;
+        el.classList.toggle("hidden", !visible.has(el.id));
     });
     const empty = document.getElementById("settingsSearchEmpty");
     if (empty) empty.classList.add("hidden");
-    const content = document.querySelector("#settingsModal .modal-body");
+    const content = document.getElementById("settingsContent");
     if (content) content.scrollTop = 0;
-    if (typeof applyQuickToggles === "function") { try { applyQuickToggles(); } catch (e) { } }
     if (tab === "api") {
         try { loadAimKeys(); } catch (e) { }
         try { document.dispatchEvent(new CustomEvent("aaim:keys-tab")); } catch (e) { }
@@ -4096,8 +4109,8 @@ function setSettingsTab(tab) {
         try { loadAimModels(); } catch (e) { }
     } else if (tab === "plugins") {
         try { loadPlugins(); } catch (e) { }
-    } else if (tab === "apps") {
-        try { loadResources(); } catch (e) { }
+    } else if (tab === "android") {
+        if (typeof applyStepOpen === "function") { try { applyStepOpen(); } catch (e) { } }
     }
 }
 function closeSettings() {
@@ -4825,8 +4838,10 @@ if (hMultiBtn) hMultiBtn.addEventListener("click", () => {
 });
 $("#settingsBtn").addEventListener("click", () => openSettings());
 $("#modelChip").addEventListener("click", () => openSettings("model"));
-document.querySelectorAll("#settingsTabs .seg-item").forEach(b =>
+document.querySelectorAll("#settingsNav .settings-nav-item").forEach(b =>
     b.addEventListener("click", () => setSettingsTab(b.dataset.tab)));
+document.querySelectorAll(".settings-jump").forEach(b =>
+    b.addEventListener("click", () => setSettingsTab(b.dataset.jump)));
 $("#settingsClose").addEventListener("click", closeSettings);
 settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
 $("#settingsSave").addEventListener("click", saveSettings);

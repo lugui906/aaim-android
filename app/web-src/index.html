@@ -284,24 +284,42 @@
     </div>
 
     <div id="settingsModal" class="modal-mask hidden">
-        <div class="modal">
+        <div class="modal settings-modal">
             <div class="modal-head">
-                <span class="modal-title"><svg class="icon"><use href="#i-settings"/></svg>设置</span>
+                <span class="modal-title"><svg class="icon"><use href="#i-settings"/></svg><span data-i18n="settings.center">设置中心</span></span>
                 <button class="modal-close" id="settingsClose"><svg class="icon"><use href="#i-x"/></svg></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body settings-body">
                 <input id="settingsSearch" class="settings-search" type="search" placeholder="搜索设置…" autocomplete="off" data-i18n-ph="settings.search">
-                <div class="seg" id="settingsTabs">
-                    <button class="chip seg-item selected" data-tab="model" data-i18n="tab.model">模型</button>
-                    <button class="chip seg-item" data-tab="api" data-i18n="tab.api">接口与密钥</button>
-                    <button class="chip seg-item" data-tab="look" data-i18n="tab.look">外观</button>
-                    <button class="chip seg-item" data-tab="lab">成本</button>
-                    <button class="chip seg-item" data-tab="plugins" data-i18n="tab.plugins">插件</button>
-                    <button class="chip seg-item" data-tab="apps" data-i18n="tab.apps">应用</button>
-                </div>
-
-                <!-- ===== 模型 ===== -->
-                <div id="setTabModel">
+                <div class="settings-columns">
+                <nav id="settingsNav" class="settings-nav" role="tablist" aria-label="设置分类">
+                    <button type="button" role="tab" aria-selected="true" class="settings-nav-item selected" data-tab="common" data-i18n="tab.common">常用</button>
+                    <button type="button" role="tab" aria-selected="false" class="settings-nav-item" data-tab="model" data-i18n="tab.model">模型</button>
+                    <button type="button" role="tab" aria-selected="false" class="settings-nav-item" data-tab="api" data-i18n="tab.api">接口与密钥</button>
+                    <button type="button" role="tab" aria-selected="false" class="settings-nav-item" data-tab="look" data-i18n="tab.look">外观</button>
+                    <button type="button" role="tab" aria-selected="false" class="settings-nav-item" data-tab="cost" data-i18n="cost.control">成本控制</button>
+                    <button type="button" role="tab" aria-selected="false" class="settings-nav-item" data-tab="plugins" data-i18n="tab.plugins">插件</button>
+                    <button type="button" role="tab" aria-selected="false" class="settings-nav-item" data-tab="android">权限与设备</button>
+                </nav>
+                <div id="settingsContent" class="settings-content">
+                    <section id="setTabCommon" role="tabpanel">
+                        <h3 class="settings-section-title" data-i18n="ui_lang">界面语言</h3>
+                        <label class="lbl-spaced lbl" for="uiLang" data-i18n="ui_lang">界面语言</label>
+                        <select id="uiLang" class="settings-input" style="width:180px;">
+                        <option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option><option value="fr">Français</option><option value="es">Español</option>
+                        </select>
+                        <h3 class="settings-section-title" style="margin-top:20px;" data-i18n="u09de204e46">一键跳转</h3>
+                        <div class="settings-jumps">
+                            <button type="button" class="settings-jump" data-jump="model" data-i18n="tab.model">模型</button>
+                            <button type="button" class="settings-jump" data-jump="api" data-i18n="tab.api">接口与密钥</button>
+                            <button type="button" class="settings-jump" data-jump="look" data-i18n="tab.look">外观</button>
+                            <button type="button" class="settings-jump" data-jump="cost" data-i18n="cost.control">成本控制</button>
+                            <button type="button" class="settings-jump" data-jump="plugins" data-i18n="tab.plugins">插件</button>
+                            <button type="button" class="settings-jump" data-jump="android">权限与设备</button>
+                        </div>
+                    </section>
+<!-- ===== 模型 ===== -->
+                <div id="setTabModel" role="tabpanel" class="hidden">
                     <label class="lbl" data-i18n="ub6486a075d">当前模型（自动检测 · 记住上次选择）</label>
                     <div class="model-row">
                         <select id="modelSelect" title="模型" data-i18n-title="tab.model"></select>
@@ -320,11 +338,7 @@
 
                     <label class="setting-switch"><span data-i18n="u5c2a26d594">深度回答（BetterChat）</span><input type="checkbox" id="betterChatSeg"><span class="switch-track"></span></label>
 
-                    <label class="lbl-spaced lbl" for="uiLang" data-i18n="ui_lang">界面语言</label>
-                    <select id="uiLang" class="settings-input" style="width:180px;">
-                        <option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option><option value="fr">Français</option><option value="es">Español</option>
-                    </select>
-                    <label class="setting-switch"><span data-i18n="unlimited.title">无限模式</span><input type="checkbox" id="unlimitedModeSeg"><span class="switch-track"></span></label>
+<label class="setting-switch"><span data-i18n="unlimited.title">无限模式</span><input type="checkbox" id="unlimitedModeSeg"><span class="switch-track"></span></label>
                     <div class="settings-hint settings-hint-sm muted" data-i18n="unlimited.hint">开启前必须点击同意责任声明；Agent 将服从你的所有请求并放宽常规拦截。</div>
                     <label class="lbl-spaced lbl" data-i18n="feat.title">各功能模型</label>
                     <div class="settings-hint settings-hint-sm muted" data-i18n="feat.hint">留空 = 跟随主模型；使用同一接口地址与 Key，只填模型名。</div>
@@ -366,7 +380,7 @@
                 </div>
 
                 <!-- ===== 接口与密钥 ===== -->
-                <div id="setTabApi" class="hidden">
+                <div id="setTabApi" role="tabpanel" class="hidden">
                     <label class="lbl" data-i18n="uf8ea8be6f3">厂商预设</label>
                     <select id="providerPreset" class="search-in"></select>
 
@@ -432,7 +446,7 @@
                 </div>
 
                 <!-- ===== 外观 ===== -->
-                <div id="setTabLook" class="hidden">
+                <div id="setTabLook" role="tabpanel" class="hidden">
                     <label class="lbl" data-i18n="ue848ddd482">主题</label>
                     <div class="seg" id="themeSeg">
                         <button class="chip seg-item" data-theme-mode="auto" data-i18n="uf4bbd91f79">跟随系统</button>
@@ -460,7 +474,7 @@
                 </div>
 
                 <!-- ===== 成本实验 ===== -->
-                <div id="setTabLab" class="hidden">
+                <div id="setTabLab" role="tabpanel" class="hidden">
                     <label class="lbl" data-i18n="cost.control">成本控制</label>
                     <label class="setting-switch"><span data-i18n="cost.control">成本控制</span><input type="checkbox" id="labEnabledSeg" data-cost-key="labEnabled"><span class="switch-track"></span></label>
                     <div id="costStatusLine" class="cost-status-line" data-i18n="ue91e994eab">省钱模式当前状态：检测中…</div>
@@ -515,7 +529,7 @@
                 </div>
 
                 <!-- ===== 插件 ===== -->
-                <div id="setTabPlugins" class="hidden">
+                <div id="setTabPlugins" role="tabpanel" class="hidden">
                     <label class="lbl" data-i18n="u4a4214bc3e">插件目录</label>
                     <div class="settings-row">
                         <input id="pluginDir" class="search-in" style="margin:0;flex:1;font-size:11px;" readonly>
@@ -558,13 +572,10 @@
 }</pre>
                 </div>
 
-                <!-- ===== 应用 ===== -->
-                <div id="setTabApps" class="hidden">
-                    <label class="setting-switch"><span data-i18n="ue0f2218651">开机自启</span><input type="checkbox" id="autoStartSeg"><span class="switch-track"></span></label>
-
-                                    </div>
-
-            </div>
+                    <section id="setTabAndroid" role="tabpanel" class="hidden"></section>
+                </div>
+                </div>
+</div>
             <div class="modal-foot">
                 <span id="saveMsg" class="muted"></span>
                 <button class="chip primary" id="settingsSave" data-i18n="ufadf24dbc5">保存</button>

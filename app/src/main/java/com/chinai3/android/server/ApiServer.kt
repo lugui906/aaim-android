@@ -51,6 +51,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -276,6 +277,100 @@ class ApiServer(
             call.respond(buildJsonObject { put("ok", true) })
         }
         post("/api/reset") { agent.stop(); agent.resetPlan(); call.respond(buildJsonObject { put("ok", true) }) }
+
+        // ---- Android 端与桌面版前端对齐的通用接口（避免余额查询等功能显示 404 not found） ----
+        get("/api/quota") {
+            val r = withContext(Dispatchers.IO) {
+                com.chinai3.android.agent.Quota.fetch(agent.baseUrl, agent.apiKey, agent.modelName)
+            }
+            call.respond(buildJsonObject {
+                put("ok", r.ok)
+                put("provider", r.provider)
+                put("message", r.message)
+                put("currency", r.currency)
+                r.available?.let { put("available", it) }
+                put("items", buildJsonArray {
+                    r.items.forEach { item ->
+                        add(buildJsonObject {
+                            put("label", item.label)
+                            put("value", item.value)
+                        })
+                    }
+                })
+            })
+        }
+        get("/api/autostart") {
+            call.respond(buildJsonObject {
+                put("ok", true)
+                put("supported", false)
+                put("enabled", false)
+                put("message", "Android 由系统管理后台运行，不支持桌面开机自启")
+            })
+        }
+        post("/api/autostart") {
+            call.respond(buildJsonObject {
+                put("ok", false)
+                put("supported", false)
+                put("enabled", false)
+                put("error", "Android 由系统管理后台运行，不支持桌面开机自启")
+            })
+        }
+        get("/api/logs") {
+            val out = buildJsonArray {
+                val dir = File(System.getProperty("user.home"), ".aaim/request-log")
+                val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".jsonl") }
+                    ?.sortedByDescending { it.lastModified() }.orEmpty()
+                val lines = files.firstOrNull()?.let { runCatching { it.readLines() }.getOrDefault(emptyList()) }.orEmpty()
+                lines.takeLast(200).forEach { add(it) }
+            }
+            call.respond(buildJsonObject {
+                put("path", "")
+                put("lines", out)
+            })
+        }
+        post("/api/logs/clear") {
+            val dir = File(System.getProperty("user.home"), ".aaim/request-log")
+            runCatching {
+                dir.listFiles { f -> f.isFile && f.name.endsWith(".jsonl") }?.forEach { it.delete() }
+            }
+            call.respond(buildJsonObject { put("ok", true) })
+        }
+        post("/api/logs/client") {
+            call.safeText()
+            call.respond(buildJsonObject { put("ok", true) })
+        }
+        post("/api/pick-files") {
+            // Android WebView 不能返回系统文件选择器原路径，让前端退回 <input type=file> 上传流程。
+            call.respond(buildJsonObject { put("ok", false); put("canceled", false) })
+        }
+        get("/api/file") {
+            val path = call.request.queryParameters["path"].orEmpty()
+            val f = runCatching { File(path) }.getOrNull()
+            if (f == null || !f.isFile || f.length() > 50L * 1024 * 1024) {
+                call.respond(HttpStatusCode.NotFound, "file not found")
+                return@get
+            }
+            val ext = f.extension.lowercase()
+            val type = when (ext) {
+                "png" -> "image/png"
+                "jpg", "jpeg" -> "image/jpeg"
+                "webp" -> "image/webp"
+                "gif" -> "image/gif"
+                "bmp" -> "image/bmp"
+                "svg" -> "image/svg+xml"
+                "txt", "md", "log", "json", "kt", "java", "js", "py" -> "text/plain; charset=utf-8"
+                "pdf" -> "application/pdf"
+                else -> "application/octet-stream"
+            }
+            val bytes = runCatching { f.readBytes() }.getOrNull()
+            if (bytes == null) { call.respond(HttpStatusCode.NotFound, "file not readable"); return@get }
+            call.respondBytes(bytes, ContentType.parse(type))
+        }
+        post("/api/shutdown") { call.respond(buildJsonObject { put("ok", true); put("note", "Android 不支持退出桌面服务") }) }
+        post("/api/ui/hello") { call.safeText(); call.respond(buildJsonObject { put("ok", true) }) }
+        post("/api/ui/bye") { call.safeText(); call.respond(buildJsonObject { put("ok", true) }) }
+        post("/api/window/minimize") { call.safeText(); call.respond(buildJsonObject { put("ok", true) }) }
+        post("/api/window/restore") { call.safeText(); call.respond(buildJsonObject { put("ok", true) }) }
 
         // app.js does `models.forEach(m => { o.value = m; o.textContent = m })`
         // and `models.includes(saved)` — so this MUST be an array of plain

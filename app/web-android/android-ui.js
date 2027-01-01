@@ -1393,16 +1393,17 @@
     if (!body) return;
     // Android 上不可用的设置页：开机自启/AI 应用（桌面概念）和日志（没有该接口）。
     ["apps", "logs"].forEach(function (tab) {
-      document.querySelectorAll('#settingsTabs [data-tab="' + tab + '"]').forEach(function (n) { n.remove(); });
+      document.querySelectorAll('#settingsTabs [data-tab="' + tab + '"], #settingsNav [data-tab="' + tab + '"]').forEach(function (n) { n.remove(); });
+      document.querySelectorAll('.settings-jump[data-jump="' + tab + '"]').forEach(function (n) { n.remove(); });
     });
     ["setTabApps", "setTabLogs"].forEach(function (id) {
       var n = document.getElementById(id);
       if (n) n.remove();
     });
     // 如果上次停留在已删掉的页，回到模型页。
-    var activeTab = document.querySelector("#settingsTabs .seg-item.selected");
+    var activeTab = document.querySelector("#settingsNav .settings-nav-item.selected, #settingsTabs .seg-item.selected");
     if (!activeTab || ["apps", "logs"].indexOf(activeTab.dataset.tab) >= 0) {
-      try { if (typeof setSettingsTab === "function") setSettingsTab("model"); } catch (e) { }
+      try { if (typeof setSettingsTab === "function") setSettingsTab("common"); } catch (e) { }
     }
     // Android 没有 ASR 后端，麦克风按钮点开只会报错，直接移除。
     var mic = document.getElementById("micBtn");
@@ -1490,7 +1491,8 @@
         '<div class="android-settings-list" id="androidSettingsDisplay"></div>' +
         '<label class="lbl" style="margin-top:16px;">帮助</label>' +
         '<div class="android-settings-list" id="androidSettingsHelp"></div>';
-      body.appendChild(extra);
+      var androidPanel = document.getElementById("setTabAndroid");
+      if (androidPanel) androidPanel.appendChild(extra); else body.appendChild(extra);
     }
 
     var perms = document.getElementById("androidSettingsPerms");
