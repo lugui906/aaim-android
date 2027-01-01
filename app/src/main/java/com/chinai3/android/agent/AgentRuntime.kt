@@ -743,6 +743,9 @@ class AgentRuntime(
                     throw t
                 }
             }
+            // 只要有一次正常响应，就清零中转站自动重试计数（网络与额度不足）。
+            netRetries = 0
+            quotaRetries = 0
             val resp: ChatResponse = outcome.resp
             textStreamed = outcome.textStreamed
             streamedThinking = outcome.thinking
