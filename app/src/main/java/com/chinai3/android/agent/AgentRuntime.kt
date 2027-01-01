@@ -83,6 +83,7 @@ class AgentRuntime(
 
     /** 某些中转站 /v1/chat/completions 拒绝 reasoning_effort + tools，自动改用 /v1/responses。 */
     private val responsesModels = java.util.Collections.synchronizedSet(HashSet<String>())
+    @Volatile private var warned4sNoThinking = false
     private fun responsesKey(model: String): String = baseUrl.trim().trimEnd('/') + "|" + model.lowercase()
     private fun useResponses(model: String): Boolean =
         responsesModels.contains(responsesKey(model)) ||
@@ -746,6 +747,15 @@ class AgentRuntime(
             // 只要有一次正常响应，就清零中转站自动重试计数（网络与额度不足）。
             netRetries = 0
             quotaRetries = 0
+            if (baseUrl.contains("4sapi", true) && !warned4sNoThinking) {
+                val hasThinking = outcome.thinking.isNotBlank() || thinkingStreamed ||
+                    outcome.resp.aiMessage()?.thinking()?.isNotBlank() == true
+                if (!hasThinking) {
+                    warned4sNoThinking = true
+                    emit("\n> 当前 4sAPI 中转站没有返回深度思考（实测 reasoning_tokens=0）；" +
+                        "对话与工具不受影响，如需可见思考请切换到支持思考的官方接口。\n")
+                }
+            }
             val resp: ChatResponse = outcome.resp
             textStreamed = outcome.textStreamed
             streamedThinking = outcome.thinking

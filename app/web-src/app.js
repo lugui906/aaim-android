@@ -5102,6 +5102,10 @@ function fillToolApi() {
     const state = document.getElementById("toolApiState");
     if (state) state.textContent = config.web_api_key_set ? "Key：已单独设置" : "Key：沿用模型 Key";
 }
+function fillRelayThinkHint() {
+    const el = document.getElementById("relayThinkHint");
+    if (el) el.classList.toggle("hidden", config.relay_thinking_supported !== false);
+}
 function fillImageGen() {
     const base = document.getElementById("imageGenBaseInput");
     if (base && document.activeElement !== base) base.value = config.image_gen_base || "";
@@ -5118,7 +5122,7 @@ function fillImageGen() {
     if (state) state.textContent = config.image_gen_key_set ? "Key：已单独设置" : "Key：沿用模型 Key";
 }
 function bindAndroidNewUi() {
-    try { fillImageGen(); } catch (e) { }
+    try { fillImageGen(); fillRelayThinkHint(); } catch (e) { }
     const lang = document.getElementById("uiLang");
     if (lang) {
         lang.value = (typeof uiLang === "function") ? uiLang() : (config.ui_lang || "zh");
@@ -5126,7 +5130,7 @@ function bindAndroidNewUi() {
             config.ui_lang = lang.value;
             api("/api/config", { method: "POST", body: JSON.stringify({ ui_lang: lang.value }) }).catch(() => { });
             try { applyI18n(); } catch (e) { }
-            try { fillFeatureModels(); fillToolApi(); fillImageGen(); } catch (e) { }
+            try { fillFeatureModels(); fillToolApi(); fillImageGen(); fillRelayThinkHint(); } catch (e) { }
         };
     }
     const seg = document.getElementById("unlimitedModeSeg");

@@ -714,6 +714,7 @@ class ApiServer(
                 put("costlab_compress_tokens", prefs.getInt("costlab_compress_tokens", 4_500_000))
                 put("costlab_compress_target_tokens", prefs.getInt("costlab_compress_target_tokens", 28_000))
                 put("ui_lang", prefs.getString("ui_lang", "zh") ?: "zh")
+                put("relay_thinking_supported", !(agent.baseUrl.contains("4sapi", true)))
                 put("feature_models", runCatching {
                     val o = org.json.JSONObject(prefs.getString("feature_models", "{}") ?: "{}")
                     buildJsonObject {
