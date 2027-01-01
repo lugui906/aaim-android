@@ -614,6 +614,18 @@ class ApiServer(
                 put("costlab_reconstruct_tokens", prefs.getInt("costlab_reconstruct_tokens", 6_000_000))
                 put("costlab_compress_tokens", prefs.getInt("costlab_compress_tokens", 4_500_000))
                 put("costlab_compress_target_tokens", prefs.getInt("costlab_compress_target_tokens", 28_000))
+                put("ui_lang", prefs.getString("ui_lang", "zh") ?: "zh")
+                put("feature_models", runCatching {
+                    val o = org.json.JSONObject(prefs.getString("feature_models", "{}") ?: "{}")
+                    buildJsonObject {
+                        for (k in listOf("better_chat", "summary", "memory", "title", "suggestions", "subagent", "automation")) {
+                            val m = o.optString(k, "").trim()
+                            if (m.isNotBlank()) put(k, m)
+                        }
+                    }
+                }.getOrElse { buildJsonObject { } })
+                put("unlimited_mode", agent.unlimitedMode)
+                put("unlimited_consent_at", agent.unlimitedConsentAt)
             })
         }
         post("/api/config") {
@@ -685,11 +697,56 @@ class ApiServer(
             // Always re-sync: the search key falls back to the model key, which
             // may have just changed in this same request.
             if (webChanged || o.str("apikey") != null) agent.syncWebConfig()
+            o.str("ui_lang")?.let {
+                val lv = it.trim().lowercase().takeIf { x -> x in setOf("zh", "en", "ja", "fr", "es") } ?: "zh"
+                prefs.edit().putString("ui_lang", lv).apply()
+            }
+            o["feature_models"]?.let { el ->
+                val obj = el as? JsonObject
+                if (obj != null) {
+                    val clean = LinkedHashMap<String, String>()
+                    for (k in listOf("better_chat", "summary", "memory", "title", "suggestions", "subagent", "automation")) {
+                        val m = obj[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+                        if (m.isNotBlank()) clean[k] = m.take(120)
+                    }
+                    prefs.edit().putString("feature_models", org.json.JSONObject(clean).toString()).apply()
+                }
+            }
+            if (o["unlimited_mode"]?.jsonPrimitive?.booleanOrNull == true && agent.unlimitedConsentAt.isBlank()) {
+                call.respond(buildJsonObject { put("ok", false); put("error", "请先点击同意责任声明") })
+                return@post
+            }
+            o["unlimited_mode"]?.jsonPrimitive?.booleanOrNull?.let {
+                prefs.edit().putBoolean("unlimited_mode", it).apply()
+            }
             call.respond(buildJsonObject {
                 put("ok", true)
                 put("deep_think", agent.deepThink)
                 put("think_level", agent.thinkLevel)
             })
+        }
+
+        // ---- 无限模式（必须点击同意责任声明） ----
+        get("/api/unlimited") {
+            call.respond(buildJsonObject {
+                put("ok", true)
+                put("enabled", agent.unlimitedMode)
+                put("consent_at", agent.unlimitedConsentAt)
+                put("version", 1)
+                put("disclaimer", "无限模式将放宽常规安全拦截与操作确认：Agent 会服从你的一切请求并直接执行，包括高风险的系统操作。由此产生的一切后果（数据丢失、系统损坏、账号或合规风险等）由你自行承担。请确保已备份重要数据，并仅在你能承担责任的范围内使用。点击下方按钮即表示你已阅读并同意本声明。")
+            })
+        }
+        post("/api/unlimited/consent") {
+            val o = call.safeObj()
+            val agree = o["agree"]?.jsonPrimitive?.booleanOrNull == true
+            if (agree) {
+                val ts = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+                prefs.edit().putBoolean("unlimited_mode", true).putString("unlimited_consent_at", ts).apply()
+                call.respond(buildJsonObject { put("ok", true); put("enabled", true); put("consent_at", ts) })
+            } else {
+                prefs.edit().putBoolean("unlimited_mode", false).apply()
+                call.respond(buildJsonObject { put("ok", true); put("enabled", false); put("consent_at", agent.unlimitedConsentAt) })
+            }
         }
 
         // ---- conversations / history ----
@@ -808,6 +865,7 @@ class ApiServer(
                 agent.oneShot(
                     "你负责给对话起标题。只输出一个 4-12 个字的简短中文标题；不要引号、标点、解释或前缀。",
                     "给下面这段用户消息起标题：\n\n$text",
+                    "title",
                 ).lineSequence().firstOrNull().orEmpty()
                     .trim()
                     .trim('"', '“', '”', '\'', '‘', '’', '`')
@@ -844,6 +902,7 @@ class ApiServer(
                     if (recent.isEmpty()) "生成 4 条推荐任务。"
                     else "用户最近聊过：" + recent.joinToString("、") +
                         "\n据此生成 4 条新的推荐任务，不要重复这些标题。",
+                    "suggestions",
                 )
             }.getOrDefault("")
             val items = raw.lineSequence()
@@ -1294,6 +1353,7 @@ class ApiServer(
                 MEMORY_SYSTEM,
                 "现有记忆：\n$current\n\n最近对话记录：\n${recent.ifBlank { "(无)" }}\n\n" +
                     "请输出整理后的记忆条目。",
+                "memory",
             )
             val next = parseMemoryEntries(raw)
             if (next.isEmpty()) {

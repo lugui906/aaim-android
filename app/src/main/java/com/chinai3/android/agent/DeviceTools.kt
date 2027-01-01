@@ -1084,6 +1084,29 @@ class DeviceTools(
         @P(name = "query", description = "搜索关键词") query: String,
     ): String = runBlocking(Dispatchers.IO) { WebTools.search(query) }
 
+    @Tool("DeepSeek 图片搜索（支持以文搜图 text_to_image 与以图搜图 image_to_image，可附带区域 region 相对坐标 JSON）。返回图片临时链接（7天有效）、来源与摘要。")
+    fun imageSearch(
+        @P(name = "mode", description = "text_to_image 或 image_to_image", required = false) mode: String = "text_to_image",
+        @P(name = "query", description = "搜索词；以图搜图可选", required = false) query: String = "",
+        @P(name = "image_path", description = "以图搜图的本地图片路径（与 image_url 二选一）", required = false) imagePath: String = "",
+        @P(name = "image_url", description = "以图搜图的图片 URL（与 image_path 二选一）", required = false) imageUrl: String = "",
+        @P(name = "region", description = "可选区域 JSON，如 {\"x_min\":0.1,\"y_min\":0.1,\"x_max\":0.9,\"y_max\":0.9}", required = false) region: String = "",
+        @P(name = "count", description = "返回条数 1–50，默认 10", required = false) count: Int = 10,
+    ): String = runBlocking(Dispatchers.IO) {
+        if (WebTools.mode != "api" || WebTools.style != "deepseek") {
+            return@runBlocking "ERROR: 图片搜索需要 DeepSeek 风格工具 API（设置→接口与密钥→工具 API 选择 deepseek，联网方式=api，并配置地址/Key）"
+        }
+        if (mode == "image_to_image" && imagePath.isNotBlank() && imageUrl.isBlank()) {
+            val bytes = storage.readBytes(imagePath)
+                ?: return@runBlocking "ERROR: 读不到图片：$imagePath"
+            if (bytes.size > 32 * 1024 * 1024) return@runBlocking "ERROR: 查询图片不能超过 32 MiB"
+            val b64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+            WebTools.imageSearch(mode, query, b64, "", region, count)
+        } else {
+            WebTools.imageSearch(mode, query, "", imageUrl, region, count)
+        }
+    }
+
     @Tool("抓取一个网页并提取可读正文（自动去掉 HTML 标签和脚本）。编码时读技术文档/API、已知具体 URL、临时性查证可以直接用。同一 URL 已有正文后不要重复抓取。")
     fun fetchUrl(
         @P(name = "url", description = "完整网址，必须带 http:// 或 https://") url: String,

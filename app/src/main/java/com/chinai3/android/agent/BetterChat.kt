@@ -268,16 +268,14 @@ object BetterChat {
         if (!prefs.getBoolean("better_chat_enabled", true)) {
             return "ERROR: 深度回答（BetterChat）已在设置中关闭，请在设置里打开或切回 Agent 模式。"
         }
-        val base = (prefs.getString("web_api_base", "") ?: "").ifBlank {
-            prefs.getString("base_url", "") ?: ""
-        }.trim().trimEnd('/')
-        val key = (prefs.getString("web_api_key", "") ?: "").ifBlank {
-            prefs.getString("api_key", "") ?: ""
-        }.trim()
+        val base = (prefs.getString("base_url", "") ?: "").trim().trimEnd('/')
+        val key = (prefs.getString("api_key", "") ?: "").trim()
         if (base.isBlank() || key.isBlank()) return "ERROR: Better-chat 还没有配置接口地址或 API Key"
-        if (!base.contains("deepseek", true)) {
-            return "ERROR: 内置 Better-chat 目前需要 DeepSeek 接口"
-        }
+        val fmObj = runCatching { org.json.JSONObject(prefs.getString("feature_models", "{}") ?: "{}") }.getOrNull()
+        val betterModel = (fmObj?.optString("better_chat", "") ?: "").trim()
+            .ifBlank { prefs.getString("model", "") ?: "" }.ifBlank { "deepseek-flash" }
+        val baseDeepSeek = base.contains("deepseek", true)
+        val deepSeekApi = baseDeepSeek && betterModel.lowercase().contains("deepseek")
 
         val system = """
             你是 Better-chat，一个高精度研究型问答子模型。你没有手机操作能力，只负责回答。
@@ -286,13 +284,6 @@ object BetterChat {
             先把内容完整回答出来，最后单独一行输出 __AIM_SWITCH_AGENT__；Agent 会接续执行，并拿到你上面生成的内容。
             如果只是纯操作、没有内容要生成（打开/安装/运行/截图等），只输出一行 __AIM_SWITCH_AGENT__。
             纯知识问答、解释、写作、代码示例、分析不要输出这个标记。不要假装已经完成实际操作。
-            推理纪律（最重要）：
-            1. 先拆解再检索：要回答什么、已知什么、还缺什么。能在推理中解决的，不要用搜索/读图代替思考。
-            2. 工具只补充缺失信息。每次调用前问自己："这条新信息会改变结论吗？" 不会就不要调用。
-            3. 工具不是思考的替代品。同一个查询不要重复搜，同一个页面/图片不要重复读或反复放大；图片已经随问题给出，就直接看、直接推理。
-            4. 信息足够立即停止工具调用，比较来源、处理冲突、排除错误项，再给结论。不要为了凑来源而堆链接。
-            5. 回答前自检：结论是否有证据、是否回答了真正的问题、有没有把推测写成事实。
-            6. 思考过程不要写进最终答案；正文只给结论、证据、来源和必要说明，不要写“我认为/让我想/等等/实际上”。
             回答结构（必须）：
             - 第一句直接给结论/精华，不要先列检索词、来源或分析过程。
             - 然后给 2–4 条最关键证据，按重要性排序；次要细节省略或放最后。
@@ -313,10 +304,11 @@ object BetterChat {
                 "\n\n【语音通话】回答会被直接朗读。必须口语化、简短：1~3 句，尽量 80 字以内；" +
                     "先给结论，不展开推理；不要 Markdown、列表、表格、代码块或链接堆砌；" +
                     "不要念检索过程、工具调用或命令。"
-            } else if (deepThink) {
-                "\n深度思考：先在内部拆解问题、列假设、找反例、复核证据；只在关键分叉处检索；信息足够就收束，不要反复搜索或读取同一材料。"
             } else ""
 
+        if (!deepSeekApi) {
+            return runGeneric(ctx, prefs, base, key, betterModel, system, q, context, images, voice, thinking, answerDelta, progress)
+        }
         var inputBudget = MAX_INPUT_TOKENS
         var root: JSONObject? = null
         val url = base.removeSuffix("/v1") + "/responses"
@@ -334,7 +326,7 @@ object BetterChat {
                 })
             }
             val body = JSONObject().apply {
-                put("model", "deepseek-flash")
+                put("model", betterModel)
                 put("input", input)
                 put("instructions", system)
                 put("tools", JSONArray().apply {
@@ -353,7 +345,7 @@ object BetterChat {
                 put("max_tool_calls", if (voice) 3 else 8)
                 put("max_output_tokens", if (voice) 800 else 393216)
             }
-                RequestLog.logRawText("betterchat", body.toString(), "", "deepseek-flash")
+                RequestLog.logRawText("betterchat", body.toString(), "", betterModel)
 
             // 先走 SSE：搜索词/阅读链接/思考摘要边发生边 progress，前端实时显示。
             val streamed = streamResponses(url, key, body, thinking, answerDelta, progress)
@@ -456,6 +448,91 @@ object BetterChat {
         reasons.forEach { thinking(it) }
 
         return buildReport(reasons, queries, sources, answer.toString())
+    }
+
+    /** 通用 OpenAI 兼容 /chat/completions 路径（OpenAI / Qwen / Moonshot / GLM / Ollama 等）。 */
+    private fun runGeneric(
+        ctx: Context,
+        prefs: android.content.SharedPreferences,
+        base: String,
+        key: String,
+        model: String,
+        system: String,
+        q: String,
+        context: String,
+        images: List<Pair<String, String>>,
+        voice: Boolean,
+        thinking: (String) -> Unit,
+        answerDelta: (String) -> Unit,
+        progress: (String) -> Unit,
+    ): String {
+        val rootUrl = if (base.endsWith("/v1")) base else "$base/v1"
+        val url = if (base.endsWith("/chat/completions")) base else "$rootUrl/chat/completions"
+        // 可选：使用独立搜索工具 API 检索一次作为上下文。
+        val queries = mutableListOf<String>()
+        val searchCtx = StringBuilder()
+        runCatching {
+            if (prefs.getString("web_mode", "device") == "api") {
+                progress("Better-chat 正在检索资料…")
+                val s = WebTools.search(q.replace(Regex("\\s+"), " ").trim().take(200), 5)
+                if (!s.startsWith("ERROR") && s.isNotBlank()) {
+                    queries += q.take(200)
+                    searchCtx.append(s.take(3000))
+                }
+            }
+        }
+        val genericSystem = system + "\n\n【通用模型模式】当前通过 OpenAI 兼容 /chat/completions 调用 " + model +
+            "；如提供了【检索资料】，请基于资料回答并标注来源；不要声称使用了不可用的服务端搜索工具。"
+        val userText = buildString {
+            if (context.isNotBlank()) append(context.trim()).append("\n\n")
+            append(q)
+            if (searchCtx.isNotBlank()) append("\n\n【检索资料（供参考）】\n").append(searchCtx)
+        }
+        val userContent: Any = if (images.isEmpty()) userText else JSONArray().apply {
+            put(JSONObject().put("type", "text").put("text", userText))
+            images.take(8).forEach { (b64, mime) ->
+                put(JSONObject().put("type", "image_url").put("image_url",
+                    JSONObject().put("url", "data:$mime;base64,$b64")))
+            }
+        }
+        val body = JSONObject().apply {
+            put("model", model)
+            put("stream", false)
+            put("messages", JSONArray().apply {
+                put(JSONObject().put("role", "system").put("content", genericSystem))
+                put(JSONObject().put("role", "user").put("content", userContent))
+            })
+        }
+        RequestLog.logRawText("betterchat", body.toString(), "", model)
+        progress("Better-chat 正在请求 $model…")
+        val text = try {
+            val c = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15_000
+                readTimeout = TIMEOUT
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("Authorization", "Bearer $key")
+            }
+            c.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val code = c.responseCode
+            val resp = (if (code in 200..299) c.inputStream else c.errorStream)
+                ?.bufferedReader()?.readText().orEmpty()
+            c.disconnect()
+            if (code !in 200..299) return "ERROR: Better-chat HTTP $code：${resp.take(300)}"
+            resp
+        } catch (e: Exception) {
+            return "ERROR: Better-chat 请求失败：${e.message}"
+        }
+        val obj = runCatching { JSONObject(text) }.getOrNull()
+            ?: return "ERROR: Better-chat 响应不是合法 JSON"
+        val msg = obj.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")
+        val reasoning = (msg?.optString("reasoning_content")?.ifBlank { msg.optString("reasoning") } ?: "").trim()
+        val content = (msg?.optString("content") ?: "").trim()
+        if (content.isBlank()) return "ERROR: Better-chat 接口返回空回复"
+        if (reasoning.isNotBlank()) thinking(reasoning)
+        answerDelta(content)
+        return buildReport(if (reasoning.isBlank()) emptyList() else listOf(reasoning), queries, emptyList(), content)
     }
 
     private data class Streamed(

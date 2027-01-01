@@ -314,6 +314,81 @@ object WebTools {
         return if (n == 0) "ERROR: 搜索没有结果" else sb.toString().trim()
     }
 
+    /** DeepSeek Search API 图片搜索：text_to_image / image_to_image（可带 region 与 base64 图片）。 */
+    fun imageSearch(
+        mode: String,
+        query: String,
+        imageBase64: String = "",
+        imageUrl: String = "",
+        regionJson: String = "",
+        count: Int = 10,
+    ): String {
+        if (mode != "text_to_image" && mode != "image_to_image") return "ERROR: mode 只能是 text_to_image 或 image_to_image"
+        if (mode == "text_to_image" && query.isBlank()) return "ERROR: 以文搜图必须提供 query"
+        if (mode == "image_to_image" && ((imageBase64.isBlank()) == (imageUrl.isBlank()))) {
+            return "ERROR: 以图搜图必须且只能传 image_path 或 image_url 之一"
+        }
+        val body = buildJson {
+            put("type", mode)
+            if (query.isNotBlank()) put("query", query.take(10_000))
+            put("count", count.coerceIn(1, 50))
+            put("need_content", false)
+            if (mode == "image_to_image") {
+                val img = buildJsonObject {
+                    if (imageUrl.isNotBlank()) put("url", imageUrl.take(8192)) else put("base64", imageBase64)
+                    if (regionJson.isNotBlank()) {
+                        val r = runCatching {
+                            Json.parseToJsonElement(regionJson).jsonObject
+                        }.getOrNull()
+                        if (r != null) {
+                            val x0 = r["x_min"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: 0.0
+                            val y0 = r["y_min"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: 0.0
+                            val x1 = r["x_max"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: 1.0
+                            val y1 = r["y_max"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: 1.0
+                            if (x0 in 0.0..1.0 && y0 in 0.0..1.0 && x1 in 0.0..1.0 && y1 in 0.0..1.0 && x1 > x0 && y1 > y0) {
+                                put("region", buildJsonObject {
+                                    put("x_min", x0); put("y_min", y0); put("x_max", x1); put("y_max", y1)
+                                })
+                            }
+                        }
+                    }
+                }
+                put("image", img)
+            }
+        }
+        val url = apiBase() + "/v1/tools/search"
+        val raw = httpPost(url, body, authHeaders())
+            ?: return "ERROR: 图片搜索接口请求失败（$url）"
+        val root = runCatching { Json.parseToJsonElement(raw).jsonObject }.getOrNull()
+            ?: return "ERROR: 搜索接口返回的不是 JSON：${raw.take(200)}"
+        val arr = runCatching { root["results"]?.jsonArray ?: kotlinx.serialization.json.JsonArray(emptyList()) }.getOrElse { kotlinx.serialization.json.JsonArray(emptyList()) }
+        if (arr.isEmpty()) return "（无匹配图片）"
+        val sb = StringBuilder("图片搜索（${if (mode == "text_to_image") "以文搜图" else "以图搜图"}，${arr.size} 条；临时图片链接 7 天有效）：\n")
+        var n = 0
+        for (el in arr) {
+            if (n >= count.coerceIn(1, 50)) break
+            val o = runCatching { el.jsonObject }.getOrNull() ?: continue
+            val img = o["image"] as? kotlinx.serialization.json.JsonObject
+            fun f(k: String) = img?.get(k)?.jsonPrimitive?.contentOrNull.orEmpty()
+            val title = o["title"]?.jsonPrimitive?.contentOrNull.orEmpty().trim()
+            val link = o["url"]?.jsonPrimitive?.contentOrNull.orEmpty().trim()
+            val desc = o["summary"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                .ifBlank { o["snippet"]?.jsonPrimitive?.contentOrNull.orEmpty() }
+            val pic = f("url").ifBlank { f("originurl") }
+            val alt = f("image_alt")
+            if (pic.isBlank() && title.isBlank() && link.isBlank()) continue
+            n++
+            sb.append(n).append(". ").append(title.ifBlank { alt }).append('\n')
+            if (pic.isNotBlank()) sb.append("   图片：").append(pic).append('\n')
+            if (alt.isNotBlank() && title.isNotBlank()) sb.append("   替代文字：").append(alt).append('\n')
+            if (link.isNotBlank()) sb.append("   来源：").append(link).append('\n')
+            if (desc.isNotBlank()) sb.append("   摘要：").append(desc.replace(Regex("\\s+"), " ").take(300)).append('\n')
+            sb.append('\n')
+        }
+        if (n == 0) return "（无匹配图片）"
+        return sb.toString().trim() + "\n\n[Search API 文本/图片搜索同价：¥5 / 1000 次成功请求]"
+    }
+
     /** POST /v1/tools/fetch — returns the page as Markdown, already stripped. */
     private fun fetchViaApi(url: String): String {
         val endpoint = apiBase() + "/v1/tools/fetch"

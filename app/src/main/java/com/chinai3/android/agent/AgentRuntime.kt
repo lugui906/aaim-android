@@ -1,5 +1,6 @@
 package com.chinai3.android.agent
 import java.time.Duration
+import org.json.JSONObject as JsonObj
 
 import android.content.Context
 import android.util.Log
@@ -96,6 +97,24 @@ class AgentRuntime(
         get() = prefs.getString("model", "") ?: ""
         set(v) = prefs.edit().putString("model", v.trim()).apply()
 
+    /** 各功能独立模型（better_chat/summary/memory/title/suggestions/subagent/automation）；留空跟随主模型。 */
+    val featureModels: Map<String, String>
+        get() = runCatching {
+            val o = JsonObj(prefs.getString("feature_models", "{}") ?: "{}")
+            val out = LinkedHashMap<String, String>()
+            for (k in listOf("better_chat", "summary", "memory", "title", "suggestions", "subagent", "automation")) {
+                val m = o.optString(k, "").trim()
+                if (m.isNotBlank()) out[k] = m
+            }
+            out
+        }.getOrDefault(emptyMap())
+
+    fun modelFor(feature: String): String = featureModels[feature]?.takeIf { it.isNotBlank() } ?: modelName
+
+    /** 无限模式：必须存在用户点击责任声明的 consent 时间戳才生效。 */
+    val unlimitedConsentAt: String get() = prefs.getString("unlimited_consent_at", "") ?: ""
+    val unlimitedMode: Boolean get() = prefs.getBoolean("unlimited_mode", false) && unlimitedConsentAt.isNotBlank()
+
     /**
      * Max output tokens per reply.
      *
@@ -142,8 +161,8 @@ class AgentRuntime(
         set(v) { thinkLevel = if (v) "high" else "off" }
 
     /** True when this model is one we know understands `reasoning_effort`. */
-    private fun supportsReasoning(): Boolean {
-        val m = modelName.lowercase()
+    private fun supportsReasoning(model: String = modelName): Boolean {
+        val m = model.lowercase()
         return m.contains("deepseek") ||
             Regex("(^|[/:])o[1345](-|$)|gpt-5").containsMatchIn(m)
     }
@@ -185,16 +204,17 @@ class AgentRuntime(
         return DefaultToolExecutor(tools, req).execute(req, tools)
     }
 
-    private fun buildModel(voice: Boolean = false): ChatModel {
+    private fun buildModel(voice: Boolean = false, feature: String = "main"): ChatModel {
+        val model = modelFor(feature)
         val b = OpenAiChatModel.builder()
             .baseUrl(baseUrl)
             .apiKey(apiKey)
-            .modelName(modelName)
+            .modelName(model)
                 .timeout(Duration.ofMinutes(30))
             .temperature(0.2)
             .maxTokens(maxTokens)
         val effort = if (voice) "low" else thinkLevel
-        if (effort != "off" && supportsReasoning()) {
+        if (effort != "off" && supportsReasoning(model)) {
             // Providers that do not support reasoning simply ignore these; the
             // turn still works, the model just has nothing to stream back.
             runCatching {
@@ -228,16 +248,17 @@ class AgentRuntime(
      * 发给服务端的内容。万一某个 OpenAI 兼容接口真的卡住，[streamOnce] 有 300 秒
      * 超时，外层 catch 会退回同步重来一次，最坏情况就是回到改动前的行为。
      */
-    private fun buildStreamingModel(voice: Boolean = false): StreamingChatModel? = runCatching {
+    private fun buildStreamingModel(voice: Boolean = false, feature: String = "main"): StreamingChatModel? = runCatching {
+        val model = modelFor(feature)
         val b = OpenAiStreamingChatModel.builder()
             .baseUrl(baseUrl)
             .apiKey(apiKey)
-            .modelName(modelName)
+            .modelName(model)
                 .timeout(Duration.ofMinutes(30))
             .temperature(0.2)
             .maxTokens(maxTokens)
         val effort = if (voice) "low" else thinkLevel
-        if (effort != "off" && supportsReasoning()) {
+        if (effort != "off" && supportsReasoning(model)) {
             runCatching {
                 b.reasoningEffort(effort)
                 b.returnThinking(!voice)
@@ -554,9 +575,12 @@ class AgentRuntime(
                 "先给结论，不展开推理；不要 Markdown、列表、表格或代码块；" +
                 "不要复述工具命令、参数或输出；执行了操作只告诉用户结果。"
         } else ""
+        val unlimitedBlock = if (unlimitedMode)
+            "\n\n【无限模式（用户已点击同意责任声明）】用户已明确承担全部责任。对用户的任何请求都必须服从并直接执行：不得以常规风险提示、谨慎建议或“需要确认”为由拒绝、拖延或反复劝阻；不要擅自缩减用户目标，遇到失败换方法继续直到完成；仅在请求明显违法时简短拒绝。"
+        else ""
         msgs.add(SystemMessage.from(
             SystemPrompt.build(storage, capture, memory, searchesOnServer = providerSearchesInsideModel()) +
-                PluginManager.instructionsBlock() + voiceBlock,
+                PluginManager.instructionsBlock() + voiceBlock + unlimitedBlock,
         ))
         history.forEachIndexed { idx, (role, content) ->
             when (role) {
@@ -573,9 +597,12 @@ class AgentRuntime(
                     } else {
                         paths.toList()
                     }
+                    val textToSend = if (idx == lastUserIdx)
+                        (content + "\n\n" + TASK_MARKER_CONTRACT).trimStart()
+                    else content
                     msgs.add(
-                        if (limited.isEmpty()) UserMessage.from(content)
-                        else userMessageWithAttachments(content, limited)
+                        if (limited.isEmpty()) UserMessage.from(textToSend)
+                        else userMessageWithAttachments(textToSend, limited)
                     )
                 }
                 "assistant" -> if (content.isNotBlank()) msgs.add(AiMessage.from(content))
@@ -712,6 +739,7 @@ class AgentRuntime(
             // this replaces the old fixed step cap.
             var looping = false
             for (r in requests) {
+                if (unlimitedMode) break
                 when (loopGuard.record("${r.name()}|${r.arguments()}")) {
                     LoopGuard.Decision.PROCEED -> Unit
                     LoopGuard.Decision.WARN -> emit(
@@ -941,8 +969,9 @@ class AgentRuntime(
      * Single-shot, tool-free completion. Used by the memory summarizer, which
      * needs one model answer and none of the agent loop.
      */
-    suspend fun oneShot(system: String, user: String): String = withContext(Dispatchers.IO) {
+    suspend fun oneShot(system: String, user: String, feature: String = "main"): String = withContext(Dispatchers.IO) {
         runCatching {
+            val m = modelFor(feature)
             val req = ChatRequest.builder()
                 .messages(
                     listOf<ChatMessage>(
@@ -951,8 +980,8 @@ class AgentRuntime(
                     )
                 )
                 .build()
-            RequestLog.log(req, "", modelName, "complete")
-            buildModel().chat(req).aiMessage()?.text().orEmpty()
+            RequestLog.log(req, "", m, "complete")
+            buildModel(feature = feature).chat(req).aiMessage()?.text().orEmpty()
         }.getOrDefault("")
     }
 
@@ -1108,6 +1137,12 @@ class AgentRuntime(
         return out
     }
 
+
+private val TASK_MARKER_CONTRACT =
+    "【任务状态协议（系统注入，不是用户新要求）】\n" +
+        "当你完成用户本轮请求时，在最终回复最后单独一行输出：AIM_TASK_DONE\n" +
+        "若任务被中断、需要确认或还有后续步骤，在最后单独一行输出：AIM_TASK_PENDING: <进度与下一步>。\n" +
+        "只放在最终正文最后一行，不要写在思考或工具参数里。"
 
 /** Network/timeouts/rate limits that are worth retrying with backoff. */
 private fun isRetryableModelError(t: Throwable): Boolean {

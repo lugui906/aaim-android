@@ -25,7 +25,7 @@ object ToolScheduler {
      * the same reason — they touch device state.
      */
     val PARALLEL_SAFE: Set<String> = setOf(
-        "webSearch", "fetchUrl",
+        "webSearch", "fetchUrl", "imageSearch",
         "listDir", "deviceInfo", "listApps",
         "clipboardGet", "memories",
     )
