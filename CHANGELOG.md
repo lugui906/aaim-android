@@ -1,5 +1,9 @@
 # Aaim Android 更新日志
 
+## 1.0.95
+
+- **修复设置中心无法切换标签页**：Android 设置页恢复为适配本机 `#settingsTabs` + `setTabModel/Api/Look/Lab/Plugins` 面板的切换逻辑（此前同步进桌面版设置中心代码引用了不存在的 `SETTINGS_PAGES`/`#settingsContent`，点击标签页直接抛错）。设置搜索也改为在 Android 面板内生效。
+
 ## 1.0.94
 
 对齐桌面端最新 10 项改动：

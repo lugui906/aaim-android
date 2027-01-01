@@ -4024,24 +4024,24 @@ let lastSettingsTab = "model";
 const settingsSearch = document.getElementById("settingsSearch");
 
 function applySettingsSearch() {
-    const panels = Array.from(document.querySelectorAll("#settingsContent > *"))
-        .filter(el => el.id && el.id.startsWith("setTab"));
+    const panels = Array.from(document.querySelectorAll("#settingsModal [id^=setTab]"))
+        .filter(el => el.id && el.id.startsWith("setTab") && el.id !== "settingsTabs");
     let empty = document.getElementById("settingsSearchEmpty");
     if (!empty) {
         empty = document.createElement("div");
         empty.id = "settingsSearchEmpty";
         empty.className = "settings-search-empty hidden";
         empty.textContent = "没有找到匹配的设置";
-        const box = document.getElementById("settingsContent");
+        const box = document.querySelector("#settingsModal .modal-body");
         if (box) box.appendChild(empty);
     }
     const q = (settingsSearch ? settingsSearch.value : "").trim().toLowerCase();
-    const navItems = document.querySelectorAll("#settingsNav .settings-nav-item");
+    const navItems = document.querySelectorAll("#settingsTabs .seg-item");
     if (!q) {
         navItems.forEach(b =>
-            b.classList.toggle("selected", b.dataset.tab === (lastSettingsTab || "common")));
-        const visible = new Set(SETTINGS_PAGES[lastSettingsTab || "common"] || SETTINGS_PAGES.common);
-        panels.forEach(el => el.classList.toggle("hidden", !visible.has(el.id)));
+            b.classList.toggle("selected", b.dataset.tab === (lastSettingsTab || "model")));
+        const activeId = "setTab" + (lastSettingsTab || "model").charAt(0).toUpperCase() + (lastSettingsTab || "model").slice(1);
+        panels.forEach(el => el.classList.toggle("hidden", el.id !== activeId));
         empty.classList.add("hidden");
         return;
     }
@@ -4056,7 +4056,7 @@ function applySettingsSearch() {
         if (hit) any = true;
     });
     empty.classList.toggle("hidden", any);
-    const box = document.getElementById("settingsContent");
+    const box = document.querySelector("#settingsModal .modal-body");
     if (box) box.scrollTop = 0;
 }
 
@@ -4072,30 +4072,32 @@ if (settingsSearch) {
 }
 
 function setSettingsTab(tab) {
-    if (!SETTINGS_PAGES[tab]) tab = "common";
+    const valid = ["model", "api", "look", "lab", "plugins", "apps"];
+    if (!valid.includes(tab)) tab = "model";
     lastSettingsTab = tab;
     if (settingsSearch && settingsSearch.value) settingsSearch.value = "";
-    document.querySelectorAll("#settingsNav .settings-nav-item").forEach(b =>
-        b.classList.toggle("selected", b.dataset.tab === tab));
-    const visible = new Set(SETTINGS_PAGES[tab]);
-    document.querySelectorAll("#settingsContent > *").forEach(el => {
-        if (!el.id || !el.id.startsWith("setTab")) return;
-        el.classList.toggle("hidden", !visible.has(el.id));
+    document.querySelectorAll("#settingsTabs .seg-item").forEach(b => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle("selected", on);
+    });
+    document.querySelectorAll("#settingsModal [id^=setTab]").forEach(el => {
+        if (!el.id || !el.id.startsWith("setTab") || el.id === "settingsTabs") return;
+        el.classList.toggle("hidden", el.id !== "setTab" + tab.charAt(0).toUpperCase() + tab.slice(1));
     });
     const empty = document.getElementById("settingsSearchEmpty");
     if (empty) empty.classList.add("hidden");
-    const content = document.getElementById("settingsContent");
+    const content = document.querySelector("#settingsModal .modal-body");
     if (content) content.scrollTop = 0;
-    applyQuickToggles();
+    if (typeof applyQuickToggles === "function") { try { applyQuickToggles(); } catch (e) { } }
     if (tab === "api") {
         try { loadAimKeys(); } catch (e) { }
         try { document.dispatchEvent(new CustomEvent("aaim:keys-tab")); } catch (e) { }
     } else if (tab === "model") {
         try { loadAimModels(); } catch (e) { }
-    } else if (tab === "advanced") {
+    } else if (tab === "plugins") {
         try { loadPlugins(); } catch (e) { }
-        try { loadResources(); } catch (e) { }
     } else if (tab === "apps") {
+        try { loadResources(); } catch (e) { }
     }
 }
 function closeSettings() {
